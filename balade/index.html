@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Balade à cheval – Genève</title>
+<meta name="claude:search" content="Jeu 3D de promenade à cheval dans les rues de Genève : gare Cornavin, Vieille-Ville, place de Neuve, église du Sacré-Cœur, parc du 14-Juin, pont de la Machine, pont des Bergues, monument Brunswick, trams. On se promène librement au clavier ou en cliquant sur la carte. Écran de chargement avec un cheval noir devant le jet d'eau, puis jeu en plein écran.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="icone.png">
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#0b2a45;color:#fff;font:17px/1.5 system-ui,sans-serif;overflow:hidden}
+#canvas{display:block;position:absolute;inset:0;outline:none;touch-action:none}
+#accueil{position:fixed;inset:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);background:#0b2a45;overflow:auto}
+#accueil>img{width:100%;height:100%;object-fit:cover;min-height:0}
+#texte{align-self:center;padding:clamp(20px,5vw,72px);max-width:640px}
+h1{font-size:clamp(32px,4.6vw,52px);line-height:1.05;margin:0 0 16px}
+h2{font-size:17px;margin:28px 0 6px}
+p{margin:0 0 8px}
+progress{width:100%;height:14px;margin-top:20px;accent-color:#ffd447}
+#etat{font-weight:600}
+dl{display:grid;grid-template-columns:auto 1fr;gap:4px 18px;margin:0}
+dt{font-weight:600}dd{margin:0}
+small{display:block;font-size:13px;color:#c5d6e4;margin-top:28px}
+@media(max-width:760px){#accueil{grid-template-columns:minmax(0,1fr);grid-template-rows:38vh auto}#texte{align-self:start}}
+</style>
+</head>
+<body>
+<canvas id="canvas" tabindex="0" aria-label="Balade à cheval – Genève, jeu en 3D">Votre navigateur ne peut pas afficher ce jeu.</canvas>
+<main id="accueil">
+<img src="affiche.jpg" alt="Cheval noir devant le jet d'eau de Genève">
+<div id="texte">
+<h1>Balade à cheval – Genève</h1>
+<p>Promenez-vous librement dans les vraies rues du canton.</p>
+<progress id="barre" max="100" value="0" aria-label="Chargement du jeu"></progress>
+<p id="etat" role="status">Chargement du jeu…</p>
+<p>Environ 247 Mo à télécharger : préférez un ordinateur et le Wi-Fi.</p>
+<h2>Commandes</h2>
+<dl><dt>Flèches</dt><dd>avancer, ralentir, tourner</dd><dt>Espace</dt><dd>sauter</dd><dt>E</dt><dd>manger ou boire</dd><dt>Tab</dt><dd>carte : cliquez sur un lieu pour vous y rendre</dd><dt>F</dt><dd>vue du cavalier</dd><dt>2</dt><dd>à l’accueil : jouer à plusieurs</dd><dt>A</dt><dd>aller vers un ami</dd><dt>K</dt><dd>réentendre le code de la partie</dd><dt>N</dt><dd>masquer ou afficher le panneau noir</dd><dt>P</dt><dd>pause</dd></dl>
+<small>Jeu de Patrick Fabian Lange. Cartes et bâtiments : © les contributeurs d'OpenStreetMap (ODbL). Relief : © swisstopo. Bâtiments : RegBL, OFS. Voies ferrées et Arve : SITG. Cheval : Blend Swap 85327, CC BY 3.0, modifié. Jeu à plusieurs : PeerJS, licence MIT.</small>
+</div>
+</main>
+<script>
+// Le jeu est découpé en morceaux de 20 Mio, téléchargés puis recollés ici.
+const PARTS = [["donnees-00.bin", 20971520], ["donnees-01.bin", 20971520], ["donnees-02.bin", 20971520], ["donnees-03.bin", 20971520], ["donnees-04.bin", 20971520], ["donnees-05.bin", 20971520], ["donnees-06.bin", 20971520], ["donnees-07.bin", 20971520], ["donnees-08.bin", 20971520], ["donnees-09.bin", 20971520], ["donnees-10.bin", 20971520], ["donnees-11.bin", 7023816]];
+const TAILLES = {"index.pck": 237710536, "index.wasm": 32012415};
+{
+	const vraiFetch = window.fetch.bind(window);
+	const pause = (ms) => new Promise((r) => setTimeout(r, ms));
+	async function lire(nom, taille) {
+		let erreur;
+		for (let i = 0; i < 5; i++) {
+			try {
+				const r = await vraiFetch(nom);
+				if (!r.ok) throw new Error(nom + ' : erreur ' + r.status);
+				const b = new Uint8Array(await r.arrayBuffer());
+				if (taille && b.length !== taille) throw new Error(nom + ' : fichier incomplet');
+				return b;
+			} catch (e) { erreur = e; await pause(1000 * (i + 1)); }
+		}
+		throw new Error('Téléchargement interrompu. ' + erreur.message);
+	}
+	function donnees() {
+		const taches = []; let n = 0;
+		const demander = (i) => { if (i < PARTS.length && !taches[i]) { taches[i] = lire(PARTS[i][0], PARTS[i][1]); taches[i].catch(() => {}); } };
+		return new Response(new ReadableStream({
+			async pull(c) {
+				if (n >= PARTS.length) { c.close(); return; }
+				demander(n); demander(n + 1); demander(n + 2);
+				const b = await taches[n]; taches[n] = null; n += 1; c.enqueue(b);
+			},
+		}, { highWaterMark: 0 }), { headers: { 'Content-Type': 'application/octet-stream' } });
+	}
+	async function moteur() {
+		const b = await lire('moteur.bin');
+		const brut = b[0] === 0x1f && b[1] === 0x8b ? new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip')) : b;
+		return new Response(brut, { headers: { 'Content-Type': 'application/wasm' } });
+	}
+	window.fetch = function (entree, options) {
+		const url = String(entree && entree.url ? entree.url : entree).split('?')[0];
+		if (url.endsWith('index.pck')) return Promise.resolve(donnees());
+		if (url.endsWith('index.wasm')) return moteur();
+		return vraiFetch(entree, options);
+	};
+}
+</script>
+<script src="reseau.js"></script>
+<script src="index.js"></script>
+<script>
+{
+	const etat = document.getElementById('etat'), barre = document.getElementById('barre'), canvas = document.getElementById('canvas');
+	const echec = (e) => { console.error(e); etat.textContent = 'Le jeu n’a pas pu démarrer. ' + (e && e.message ? e.message : e) + ' Rechargez la page pour réessayer.'; };
+	const manque = Engine.getMissingFeatures({ threads: false });
+	if (manque.length) echec('Il manque à ce navigateur : ' + manque.join(', ') + '.');
+	else new Engine({ args: [], canvas, canvasResizePolicy: 2, executable: 'index', experimentalVK: false, fileSizes: TAILLES, focusCanvas: true, gdextensionLibs: [], serviceWorker: '' }).startGame({
+		onProgress(lu, total) {
+			if (!(total > 0)) return;
+			const pc = Math.floor(100 * lu / total);
+			if (pc === barre.value) return;
+			barre.value = pc;
+			if (pc % 10 === 0) etat.textContent = pc < 100 ? 'Chargement du jeu : ' + pc + ' %' : 'Ouverture de Genève…';
+		},
+	}).then(() => { document.getElementById('accueil').remove(); document.body.classList.add('joue'); canvas.focus(); }, echec);
+	addEventListener('keydown', (e) => { if (e.code === 'Tab' || e.code === 'Space' || e.code.startsWith('Arrow')) if (document.body.classList.contains('joue')) e.preventDefault(); });
+}
+</script>
+</body>
+</html>

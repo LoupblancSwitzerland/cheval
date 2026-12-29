@@ -1,0 +1,26 @@
+BALADE À CHEVAL – GENÈVE, version web du 29 décembre 2026
+
+METTRE LE JEU SUR GITHUB
+1. Décompressez le fichier .zip : vous obtenez un dossier nommé balade.
+2. Ouvrez cette page : https://github.com/LoupblancSwitzerland/cheval/upload/main
+3. Déposez-y le dossier balade entier, sans l'ouvrir.
+4. Attendez la fin de l'envoi, puis activez le bouton « Commit changes ».
+5. Après quelques minutes, le jeu est ici :
+   https://loupblancswitzerland.github.io/cheval/balade/
+
+L'ancienne version reste à son adresse habituelle, sans changement.
+
+À SAVOIR
+Un double-clic sur index.html ne lance pas le jeu : le navigateur bloque le
+chargement des données. Il doit être ouvert depuis un site web.
+Tous les fichiers du dossier sont nécessaires. Ne les renommez pas.
+
+JOUER À PLUSIEURS
+1. Chacun ouvre le jeu sur le site et peut écrire son prénom à l'accueil.
+2. Une personne choisit « Jouer à plusieurs » (touche 2), puis touche 1.
+   Le jeu affiche et annonce un code de cinq caractères. Touche K : le redire.
+3. Les autres : touche 2, encore touche 2, le code, puis Entrée.
+4. Touche A : aller vers un ami. Six cavaliers au maximum.
+La personne qui a créé la partie garde sa fenêtre ouverte et visible.
+Seuls le prénom, la position et l'allure sont échangés ; il n'y a pas de chat.
+La mise en relation passe par le service public gratuit PeerJS (peerjs.com).
