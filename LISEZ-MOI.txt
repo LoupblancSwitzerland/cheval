@@ -1,0 +1,27 @@
+BALADE À CHEVAL – GENÈVE
+Version à héberger sur un serveur web
+
+INSTALLATION
+1. Copiez le dossier « jeu » entier sur votre serveur, dans le dossier public
+   du site (souvent www, htdocs, public_html ou /var/www/html).
+2. Avec un logiciel FTP, choisissez le mode de transfert binaire.
+3. Ouvrez https://votre-domaine/jeu/ dans un navigateur.
+
+Vous pouvez renommer le dossier « jeu ». Ne renommez pas les fichiers qu'il
+contient : ils vont ensemble.
+
+À SAVOIR
+Le serveur envoie seulement des fichiers. Ni PHP, ni Python, ni base de
+données ne sont nécessaires.
+Préférez une adresse en https. En http simple, le jeu démarre, mais le son
+peut manquer.
+La première visite télécharge environ 306 Mo. Préférez le Wi-Fi.
+Toute personne qui connaît l'adresse peut jouer.
+Aucun fichier ne dépasse 20 Mio : ce dossier convient aussi à Cloudflare.
+
+SOURCES ET LICENCES
+Cartes, bâtiments, Léman : © les contributeurs d'OpenStreetMap, licence ODbL.
+Relief, hauteurs, images aériennes : © swisstopo.
+Registre des bâtiments : RegBL, Office fédéral de la statistique.
+Arve, voies ferrées : SITG.
+Cheval : Blend Swap 85327, CC BY 3.0, modifié.
