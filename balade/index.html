@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Balade à cheval – Genève</title>
-<meta name="claude:search" content="Jeu 3D de promenade à cheval dans les rues de Genève : gare Cornavin, Vieille-Ville, place de Neuve, église du Sacré-Cœur, parc du 14-Juin, pont de la Machine, pont des Bergues, monument Brunswick, trams. On se promène librement au clavier ou en cliquant sur la carte. Écran de chargement avec un cheval noir devant le jet d'eau, puis jeu en plein écran.">
+<meta name="claude:search" content="Jeu 3D de promenade à cheval dans les rues de Genève : gare Cornavin, Vieille-Ville, place de Neuve, église du Sacré-Cœur, parc du 14-Juin, CERN, Palais des Nations, tunnels, pont de la Machine, pont des Bergues, monument Brunswick, trams. On se promène librement au clavier ou en cliquant sur la carte. Écran de chargement avec un cheval noir devant le jet d'eau, puis jeu en plein écran.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="icone.png">
 <style>
@@ -36,14 +36,14 @@ small{display:block;font-size:13px;color:#c5d6e4;margin-top:28px}
 <p id="etat" role="status">Chargement du jeu…</p>
 <p>Environ 247 Mo à télécharger : préférez un ordinateur et le Wi-Fi.</p>
 <h2>Commandes</h2>
-<dl><dt>Flèches</dt><dd>avancer, ralentir, tourner</dd><dt>Espace</dt><dd>sauter</dd><dt>E</dt><dd>manger ou boire</dd><dt>Tab</dt><dd>carte : cliquez sur un lieu pour vous y rendre</dd><dt>F</dt><dd>vue du cavalier</dd><dt>2</dt><dd>à l’accueil : jouer à plusieurs</dd><dt>A</dt><dd>aller vers un ami</dd><dt>K</dt><dd>réentendre le code de la partie</dd><dt>N</dt><dd>masquer ou afficher le panneau noir</dd><dt>P</dt><dd>pause</dd></dl>
+<dl><dt>Flèches</dt><dd>avancer, ralentir, tourner</dd><dt>Espace</dt><dd>sauter</dd><dt>E</dt><dd>manger ou boire</dd><dt>Tab</dt><dd>carte : cliquez sur un lieu pour vous y rendre</dd><dt>B</dt><dd>drone ; en vol, Espace monte et Majuscule descend</dd><dt>F</dt><dd>vue du cavalier</dd><dt>2</dt><dd>à l’accueil : jouer à plusieurs</dd><dt>A</dt><dd>aller vers un ami</dd><dt>K</dt><dd>réentendre le code de la partie</dd><dt>N</dt><dd>masquer ou afficher le panneau noir</dd><dt>P</dt><dd>pause</dd></dl>
 <small>Jeu de Patrick Fabian Lange. Cartes et bâtiments : © les contributeurs d'OpenStreetMap (ODbL). Relief : © swisstopo. Bâtiments : RegBL, OFS. Voies ferrées et Arve : SITG. Cheval : Blend Swap 85327, CC BY 3.0, modifié. Jeu à plusieurs : PeerJS, licence MIT.</small>
 </div>
 </main>
 <script>
 // Le jeu est découpé en morceaux de 20 Mio, téléchargés puis recollés ici.
-const PARTS = [["donnees-00.bin", 20971520], ["donnees-01.bin", 20971520], ["donnees-02.bin", 20971520], ["donnees-03.bin", 20971520], ["donnees-04.bin", 20971520], ["donnees-05.bin", 20971520], ["donnees-06.bin", 20971520], ["donnees-07.bin", 20971520], ["donnees-08.bin", 20971520], ["donnees-09.bin", 20971520], ["donnees-10.bin", 20971520], ["donnees-11.bin", 7023816]];
-const TAILLES = {"index.pck": 237710536, "index.wasm": 32012415};
+const PARTS = [["donnees-00.bin", 20971520], ["donnees-01.bin", 20971520], ["donnees-02.bin", 20971520], ["donnees-03.bin", 20971520], ["donnees-04.bin", 20971520], ["donnees-05.bin", 20971520], ["donnees-06.bin", 20971520], ["donnees-07.bin", 20971520], ["donnees-08.bin", 20971520], ["donnees-09.bin", 20971520], ["donnees-10.bin", 20971520], ["donnees-11.bin", 7671484]];
+const TAILLES = {"index.pck": 238358204, "index.wasm": 32012415};
 {
 	const vraiFetch = window.fetch.bind(window);
 	const pause = (ms) => new Promise((r) => setTimeout(r, ms));

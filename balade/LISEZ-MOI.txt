@@ -24,3 +24,7 @@ JOUER À PLUSIEURS
 La personne qui a créé la partie garde sa fenêtre ouverte et visible.
 Seuls le prénom, la position et l'allure sont échangés ; il n'y a pas de chat.
 La mise en relation passe par le service public gratuit PeerJS (peerjs.com).
+
+DRONE
+Touche B pour décoller ou se reposer. Flèches : vitesse et direction. Espace : monter.
+Majuscule : descendre. Touche F : vue depuis le drone.
