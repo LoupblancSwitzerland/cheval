@@ -2,7 +2,7 @@
 {
 	const GARDE = 26, vraiFetch = window.fetch.bind(window);
 	const zones = new Map(), enCours = new Map();
-	const nom = (i) => 'zones/z' + String(i).padStart(3, '0') + '.bin';
+	const nom = (i) => 'zones/z' + String(i).padStart(3, '0') + '.bin?v=' + window.VERSION;
 	const pause = (ms) => new Promise((r) => setTimeout(r, ms));
 	const garder = (i, b) => {
 		zones.delete(i); zones.set(i, b);
@@ -65,10 +65,11 @@
 		},
 		relief_fini() { brut = null; },
 		async preparer(depart) {
-			const z = octets('relief.bin', 5).then(async (b) => {
+			const z = octets('relief.bin?v=' + window.VERSION, 5).then(async (b) => {
 				brut = b[0] === 0x1f && b[1] === 0x8b ? new Uint8Array(await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()) : b;
 				const v = new DataView(brut.buffer);
 				R = v.getInt32(4, true); N = v.getInt32(8, true); Q = v.getInt32(12, true); base = v.getFloat32(16, true);
+				if (!(R > 1 && N > 0)) throw new Error('relief illisible.');
 				this.relief_r = R; this.relief_n = N; this.relief_base = base;
 			});
 			await Promise.all([z, ...depart.map(demander)]);
