@@ -45,3 +45,8 @@ Migros Vibert et MParc La Praille refaits d'après photos.
 Stade de Genève refait : gradins mauves, toiture, charpente, pelouse ; on y entre par le portail nord.
 Centre commercial La Praille et hôtel : modèle SketchUp fourni par Patrick.
 La page signale elle-même quand une nouvelle version du jeu est en ligne.
+
+30 décembre 2026, soir
+Bâtiments réels : 53 000 volumes officiels swissBUILDINGS3D (swisstopo), hauteurs et toits exacts, couleurs de toit d'après la photo aérienne.
+Nyon, Morges et Lausanne : relief officiel et bâtiments réels.
+Le Léman entier, 582 km2, avec ses rives.
