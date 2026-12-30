@@ -36,3 +36,7 @@ Bachet-de-Pesay et rue Philippe-Plantamour ; bus TPG et trains sur leurs parcour
 OpenStreetMap ; voies ferrées complètes. Bacs à eau et bottes de paille retirés.
 Chargement allégé : environ 51 Mo au départ au lieu de 247. Le dossier zones contient
 les quartiers, téléchargés pendant la promenade.
+
+30 décembre 2026, 17 h : relief et tunnels rétablis après un retour à l'accueil ; ciel
+sans nuages ; couleur du lac d'après l'orthophoto swisstopo ; chemin des Palettes,
+Migros Vibert et MParc La Praille refaits d'après photos.

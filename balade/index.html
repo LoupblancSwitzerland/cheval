@@ -34,7 +34,7 @@ small{display:block;font-size:13px;color:#c5d6e4;margin-top:28px}
 <p>Promenez-vous librement dans les vraies rues du canton.</p>
 <progress id="barre" max="100" value="0" aria-label="Chargement du jeu"></progress>
 <p id="etat" role="status">Chargement du jeu…</p>
-<p>Environ 51 Mo au départ ; les autres quartiers arrivent pendant la promenade.</p>
+<p>Environ 52 Mo au départ ; les autres quartiers arrivent pendant la promenade.</p>
 <h2>Commandes</h2>
 <dl><dt>Flèches</dt><dd>avancer, ralentir, tourner</dd><dt>Espace</dt><dd>sauter</dd><dt>G</dt><dd>survoler le Grand Piton du Salève</dd><dt>Tab</dt><dd>carte : cliquez sur un lieu pour vous y rendre</dd><dt>B</dt><dd>drone ; en vol, Espace monte et Majuscule descend</dd><dt>F</dt><dd>vue du cavalier</dd><dt>2</dt><dd>à l’accueil : jouer à plusieurs</dd><dt>A</dt><dd>aller vers un ami</dd><dt>K</dt><dd>réentendre le code de la partie</dd><dt>N</dt><dd>masquer ou afficher le panneau noir</dd><dt>P</dt><dd>pause</dd></dl>
 <small>Jeu de Patrick Fabian Lange. Cartes et bâtiments : © les contributeurs d'OpenStreetMap (ODbL). Relief et photos aériennes : © swisstopo ; IGN, RGE ALTI et BD ORTHO, licence ouverte Etalab 2.0. Bâtiments : RegBL, OFS. Voies ferrées et Arve : SITG. Cheval : Blend Swap 85327, CC BY 3.0, modifié. Jeu à plusieurs : PeerJS, licence MIT.</small>
@@ -43,9 +43,9 @@ small{display:block;font-size:13px;color:#c5d6e4;margin-top:28px}
 <script src="quartiers.js"></script>
 <script>
 // Le jeu est découpé en morceaux de 20 Mio, téléchargés puis recollés ici.
-const PARTS = [["donnees-00.bin", 20971520], ["donnees-01.bin", 6185600]];
+const PARTS = [["donnees-00.bin", 20971520], ["donnees-01.bin", 6681284]];
 const DEPART = [70, 71, 76];
-const TAILLES = {"index.pck": 27157120, "index.wasm": 32012415};
+const TAILLES = {"index.pck": 27652804, "index.wasm": 32012415};
 {
 	const vraiFetch = window.fetch.bind(window);
 	const pause = (ms) => new Promise((r) => setTimeout(r, ms));
