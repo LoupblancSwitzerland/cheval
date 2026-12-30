@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Balade à cheval – Genève</title>
-<meta name="claude:search" content="Jeu 3D de promenade à cheval dans les rues de Genève : gare Cornavin, Vieille-Ville, place de Neuve, église du Sacré-Cœur, parc du 14-Juin, CERN, Palais des Nations, tunnels, pont de la Machine, pont des Bergues, monument Brunswick, trams. On se promène librement au clavier ou en cliquant sur la carte. Écran de chargement avec un cheval noir devant le jet d'eau, puis jeu en plein écran.">
+<meta name="claude:search" content="Jeu 3D de promenade à cheval dans les rues de Genève : gare Cornavin, Vieille-Ville, place de Neuve, église du Sacré-Cœur, parc du 14-Juin, CERN, Palais des Nations, tunnels, pont de la Machine, pont des Bergues, monument Brunswick, aéroport, Balexert, La Praille, Bachet-de-Pesay, mont Salève, Jura, trams, bus TPG et trains Léman Express. On se promène librement au clavier ou en cliquant sur la carte. Écran de chargement avec un cheval noir devant le jet d'eau, puis jeu en plein écran.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="icone.png">
 <style>
@@ -34,16 +34,18 @@ small{display:block;font-size:13px;color:#c5d6e4;margin-top:28px}
 <p>Promenez-vous librement dans les vraies rues du canton.</p>
 <progress id="barre" max="100" value="0" aria-label="Chargement du jeu"></progress>
 <p id="etat" role="status">Chargement du jeu…</p>
-<p>Environ 247 Mo à télécharger : préférez un ordinateur et le Wi-Fi.</p>
+<p>Environ 51 Mo au départ ; les autres quartiers arrivent pendant la promenade.</p>
 <h2>Commandes</h2>
-<dl><dt>Flèches</dt><dd>avancer, ralentir, tourner</dd><dt>Espace</dt><dd>sauter</dd><dt>E</dt><dd>manger ou boire</dd><dt>Tab</dt><dd>carte : cliquez sur un lieu pour vous y rendre</dd><dt>B</dt><dd>drone ; en vol, Espace monte et Majuscule descend</dd><dt>F</dt><dd>vue du cavalier</dd><dt>2</dt><dd>à l’accueil : jouer à plusieurs</dd><dt>A</dt><dd>aller vers un ami</dd><dt>K</dt><dd>réentendre le code de la partie</dd><dt>N</dt><dd>masquer ou afficher le panneau noir</dd><dt>P</dt><dd>pause</dd></dl>
-<small>Jeu de Patrick Fabian Lange. Cartes et bâtiments : © les contributeurs d'OpenStreetMap (ODbL). Relief : © swisstopo. Bâtiments : RegBL, OFS. Voies ferrées et Arve : SITG. Cheval : Blend Swap 85327, CC BY 3.0, modifié. Jeu à plusieurs : PeerJS, licence MIT.</small>
+<dl><dt>Flèches</dt><dd>avancer, ralentir, tourner</dd><dt>Espace</dt><dd>sauter</dd><dt>G</dt><dd>survoler le Grand Piton du Salève</dd><dt>Tab</dt><dd>carte : cliquez sur un lieu pour vous y rendre</dd><dt>B</dt><dd>drone ; en vol, Espace monte et Majuscule descend</dd><dt>F</dt><dd>vue du cavalier</dd><dt>2</dt><dd>à l’accueil : jouer à plusieurs</dd><dt>A</dt><dd>aller vers un ami</dd><dt>K</dt><dd>réentendre le code de la partie</dd><dt>N</dt><dd>masquer ou afficher le panneau noir</dd><dt>P</dt><dd>pause</dd></dl>
+<small>Jeu de Patrick Fabian Lange. Cartes et bâtiments : © les contributeurs d'OpenStreetMap (ODbL). Relief et photos aériennes : © swisstopo ; IGN, RGE ALTI et BD ORTHO, licence ouverte Etalab 2.0. Bâtiments : RegBL, OFS. Voies ferrées et Arve : SITG. Cheval : Blend Swap 85327, CC BY 3.0, modifié. Jeu à plusieurs : PeerJS, licence MIT.</small>
 </div>
 </main>
+<script src="quartiers.js"></script>
 <script>
 // Le jeu est découpé en morceaux de 20 Mio, téléchargés puis recollés ici.
-const PARTS = [["donnees-00.bin", 20971520], ["donnees-01.bin", 20971520], ["donnees-02.bin", 20971520], ["donnees-03.bin", 20971520], ["donnees-04.bin", 20971520], ["donnees-05.bin", 20971520], ["donnees-06.bin", 20971520], ["donnees-07.bin", 20971520], ["donnees-08.bin", 20971520], ["donnees-09.bin", 20971520], ["donnees-10.bin", 20971520], ["donnees-11.bin", 7671484]];
-const TAILLES = {"index.pck": 238358204, "index.wasm": 32012415};
+const PARTS = [["donnees-00.bin", 20971520], ["donnees-01.bin", 6185600]];
+const DEPART = [70, 71, 76];
+const TAILLES = {"index.pck": 27157120, "index.wasm": 32012415};
 {
 	const vraiFetch = window.fetch.bind(window);
 	const pause = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -92,7 +94,7 @@ const TAILLES = {"index.pck": 238358204, "index.wasm": 32012415};
 	const echec = (e) => { console.error(e); etat.textContent = 'Le jeu n’a pas pu démarrer. ' + (e && e.message ? e.message : e) + ' Rechargez la page pour réessayer.'; };
 	const manque = Engine.getMissingFeatures({ threads: false });
 	if (manque.length) echec('Il manque à ce navigateur : ' + manque.join(', ') + '.');
-	else new Engine({ args: [], canvas, canvasResizePolicy: 2, executable: 'index', experimentalVK: false, fileSizes: TAILLES, focusCanvas: true, gdextensionLibs: [], serviceWorker: '' }).startGame({
+	else BALADE.preparer(DEPART).then(() => new Engine({ args: [], canvas, canvasResizePolicy: 2, executable: 'index', experimentalVK: false, fileSizes: TAILLES, focusCanvas: true, gdextensionLibs: [], serviceWorker: '' }).startGame({
 		onProgress(lu, total) {
 			if (!(total > 0)) return;
 			const pc = Math.floor(100 * lu / total);
@@ -100,7 +102,7 @@ const TAILLES = {"index.pck": 238358204, "index.wasm": 32012415};
 			barre.value = pc;
 			if (pc % 10 === 0) etat.textContent = pc < 100 ? 'Chargement du jeu : ' + pc + ' %' : 'Ouverture de Genève…';
 		},
-	}).then(() => { document.getElementById('accueil').remove(); document.body.classList.add('joue'); canvas.focus(); }, echec);
+	})).then(() => { document.getElementById('accueil').remove(); document.body.classList.add('joue'); canvas.focus(); }, echec);
 	addEventListener('keydown', (e) => { if (e.code === 'Tab' || e.code === 'Space' || e.code.startsWith('Arrow')) if (document.body.classList.contains('joue')) e.preventDefault(); });
 }
 </script>

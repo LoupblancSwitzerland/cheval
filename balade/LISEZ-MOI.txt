@@ -28,3 +28,11 @@ La mise en relation passe par le service public gratuit PeerJS (peerjs.com).
 DRONE
 Touche B pour décoller ou se reposer. Flèches : vitesse et direction. Espace : monter.
 Majuscule : descendre. Touche F : vue depuis le drone.
+
+30 décembre 2026 : Salève, Petit Salève et Jura d'après l'IGN (RGE ALTI, BD ORTHO,
+licence ouverte Etalab 2.0) et swisstopo ; tour du Grand Piton (touche G) ; Léman complet ;
+aéroport, World Trade Center, Balexert, La Praille, Centre commercial de Carouge ;
+Bachet-de-Pesay et rue Philippe-Plantamour ; bus TPG et trains sur leurs parcours
+OpenStreetMap ; voies ferrées complètes. Bacs à eau et bottes de paille retirés.
+Chargement allégé : environ 51 Mo au départ au lieu de 247. Le dossier zones contient
+les quartiers, téléchargés pendant la promenade.
