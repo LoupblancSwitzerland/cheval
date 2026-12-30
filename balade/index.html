@@ -44,7 +44,7 @@ small{display:block;font-size:13px;color:#c5d6e4;margin-top:28px}
 <button id="maj" type="button" hidden>Nouvelle version du jeu disponible : recharger</button>
 <script>
 // Une nouvelle version en ligne ? La page se recharge à l'ouverture, ou le propose pendant le jeu.
-window.VERSION = "20261230224051";
+window.VERSION = "20261230235459";
 {
 	const maj = document.getElementById('maj'), ici = new URL(location.href);
 	const aller = (v) => { ici.searchParams.set('v', v); location.replace(ici); };
@@ -64,9 +64,9 @@ window.VERSION = "20261230224051";
 </script>
 <script>
 // Le jeu est découpé en morceaux de 20 Mio, téléchargés puis recollés ici.
-const PARTS = [["donnees-00.bin", 20971520], ["donnees-01.bin", 12418272]];
+const PARTS = [["donnees-00.bin", 20971520], ["donnees-01.bin", 12431792]];
 const DEPART = [77, 78, 84];
-const TAILLES = {"index.pck": 33389792, "index.wasm": 32012415};
+const TAILLES = {"index.pck": 33403312, "index.wasm": 32012415};
 {
 	const vraiFetch = window.fetch.bind(window);
 	const pause = (ms) => new Promise((r) => setTimeout(r, ms));

@@ -63,3 +63,5 @@ Sion (Valais) : bouton « Sion (U) » ou touche U, aller et retour. Relief swiss
 Correction : les quartiers de Morges et de Lausanne manquaient dans la version en ligne ; ils sont là.
 
 Musées et théâtres : Musée d'art et d'histoire, Ariana, MEG, Muséum, Forces Motrices, Victoria Hall, Comédie. Immeuble aux stores jaunes du quai des Pâquis d'après photo. Tranchée couverte de Meyrin et ses accès.
+
+Parc des Bastions : Mur des Réformateurs (dix statues, bas-reliefs, devise, bassin), Université et Bibliothèque de Genève. Passerelles bloquées corrigées.
