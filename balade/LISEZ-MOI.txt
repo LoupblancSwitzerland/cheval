@@ -58,3 +58,6 @@ Couleur du cheval : touche C ou bouton « Robe », changement immédiat, conserv
 Nyon : château d'après photos (porche, cour et terrasse ouverts au cheval) et gare. Voies ferrées de Nyon, Morges et Lausanne.
 
 Satigny : gare d'après photos (volets verts, pignons de bois), marquises, quais et vélos.
+
+Sion (Valais) : bouton « Sion (U) » ou touche U, aller et retour. Relief swisstopo, 3800 bâtiments officiels, rues, voies ferrées, ponts et vignes (OpenStreetMap), châteaux de Valère et de Tourbillon, montagnes, gare CFF et gare CarPostal d'après photos. La touche I annonce toujours la position.
+Correction : les quartiers de Morges et de Lausanne manquaient dans la version en ligne ; ils sont là.
