@@ -56,3 +56,5 @@ Basilique Notre-Dame, quais de la gare Cornavin (marquises, horloges, afficheurs
 Couleur du cheval : touche C ou bouton « Robe », changement immédiat, conservé après retour au menu. Façades rayées corrigées.
 
 Nyon : château d'après photos (porche, cour et terrasse ouverts au cheval) et gare. Voies ferrées de Nyon, Morges et Lausanne.
+
+Satigny : gare d'après photos (volets verts, pignons de bois), marquises, quais et vélos.
