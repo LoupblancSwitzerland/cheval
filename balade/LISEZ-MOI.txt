@@ -92,7 +92,7 @@ Carte : le plantage sur la rive droite de Genève est corrigé.
 Autoroutes : entrées de ponts raccordées, chaussée à l'altitude réelle, tunnels de Suisse romande à traverser.
 Allaman et toute la rive du Léman corrigés sur la carte. Nyon, Morges, Lausanne et Sion refaits avec les données swisstopo.
 Police selon le canton, qui dépasse le cavalier puis s'arrête devant lui.
-Voitures de sport, touche V ; F montre le volant et le tableau de bord. Dessins originaux, sans marque.
+Voiture de sport rouge, touche V ; F montre le volant et le tableau de bord. Dessins originaux, sans marque.
 Nuit, touche Z.
 Plus aucune marque de magasin ; le pavillon de la gare de Nyon est retiré.
 

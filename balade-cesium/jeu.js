@@ -60,7 +60,6 @@ const MONT = [
 	{ nom: 'cheval', f: 'cheval.glb', v: [0, 1.8, 4.2, 9.5], cycle: [3, 1.15, 0.72, 0.52], noms: ['Arrêt', 'Pas', 'Trot', 'Galop'], rec: 6.4, haut: 3.3, oeil: [0, 2.45, 0.25], h: 2.3, tour: 1.5 },
 	{ nom: 'loup blanc géant', f: 'loup.glb', v: [0, 2.6, 7.5, 16], cycle: [2.7, 0.86, 0.5, 0.44], noms: ['Arrêt', 'Pas', 'Trot', 'Galop'], rec: 10.5, haut: 5, oeil: [0, 3.7, 1.6], h: 3.5, tour: 1.5 },
 	{ nom: 'coupé sport rouge', f: 'voiture1.glb', poste: 'poste1.glb', v: [0, 13.9, 27.8, 55.6], noms: ['Arrêt', '50 kilomètres à l’heure', '100 kilomètres à l’heure', '200 kilomètres à l’heure'], rec: 7, haut: 2.5, oeil: [0.38, 1.03, -0.34], h: 1.1, tour: 1.7 },
-	{ nom: 'roadster bleu', f: 'voiture2.glb', poste: 'poste2.glb', v: [0, 13.9, 27.8, 50], noms: ['Arrêt', '50 kilomètres à l’heure', '100 kilomètres à l’heure', '180 kilomètres à l’heure'], rec: 7, haut: 2.5, oeil: [0.38, 1.16, -0.34], h: 1.2, tour: 1.7 },
 	{ nom: 'drone', v: [0, 12, 28, 60], noms: ['Vol stationnaire', 'Vol lent', 'Vol rapide', 'Vol très rapide'], rec: 0, haut: 0, oeil: [0, 0, 0], h: 0, tour: 1.1 },
 ];
 const j = { lon: DEPART.lon * R, lat: DEPART.lat * R, h: 400, sol: null, cap: DEPART.cap * R, v: 0, g: 0, m: 0, saut: -1, phase: 0, tour: 0, pente: 0, interieur: false, vol: 60, pret: false };
@@ -108,7 +107,7 @@ function batitPonts(cle) {
 // ---------------------------------------------------------------- un pas de jeu
 const enu = new C.Matrix4(), hpr = new C.HeadingPitchRoll(), P = new C.Cartesian3(), camP = new C.Cartesian3(), camD = new C.Cartesian3(), camU = new C.Cartesian3(), rot = new C.Matrix3(), m4 = new C.Matrix4(); let recul = 1, pas = 0;
 function pasDeJeu(dt) {
-	const M = MONT[j.m], drone = j.m === 4, auto = !!M.poste; dt = Math.min(dt, 0.1);
+	const M = MONT[j.m], drone = j.m === 3, auto = !!M.poste; dt = Math.min(dt, 0.1);
 	const cible = M.v[j.g]; j.v += borne(cible - j.v, -(auto ? 17 : 9) * dt, (auto ? 9.5 : 5) * dt);
 	let t = (touches.ArrowRight ? 1 : 0) - (touches.ArrowLeft ? 1 : 0); j.tour += (t - j.tour) * Math.min(1, dt * 6);
 	const vire = auto ? j.tour * M.tour * Math.min(1, 9 / Math.max(j.v, 0.1)) * borne(j.v / 3, 0, 1) : j.tour * M.tour; j.cap = C.Math.zeroToTwoPi(j.cap + vire * dt);
@@ -176,7 +175,7 @@ async function aller(lon, lat, nom, cap) {
 	try { const [q] = await C.sampleTerrainMostDetailed(vue.terrainProvider, [C.Cartographic.fromDegrees(lon, lat)]); j.sol = q.height ?? 450; } catch (e) { j.sol = 450; }
 	j.lon = lon * R; j.lat = lat * R; pont = -1e4; if (cap !== undefined) j.cap = cap * R; camCap = null; rueP = null; rue = commune = ''; $('lieu').textContent = nom; j.h = j.sol + 90; pont = hauteurPont(j.lon, j.lat); if (pont > j.sol) j.sol = pont; j.h = j.sol; pontT = 0; occupe = false;
 	// on ne reste pas dans un bâtiment : recherche d'une place libre autour
-	const t0 = performance.now(); const libre = () => { if (!bat || j.m === 4) return; if (!bat.tilesLoaded && performance.now() - t0 < 6000) return setTimeout(libre, 300); for (let r = 0; r < 90; r += 6) for (let a = 0; a < (r ? 8 : 1); a++) { const [x, y] = deplace(lon * R, lat * R, a * Math.PI / 4, r), h = hauteur(bat, x, y), t = terrain(x, y); if (h === undefined || t === undefined || h < Math.max(t, r ? -1e4 : pont) + 1) { if (r) { j.lon = x; j.lat = y; j.sol = null; } return; } } }; if (j.v === 0) setTimeout(libre, 900);
+	const t0 = performance.now(); const libre = () => { if (!bat || j.m === 3) return; if (!bat.tilesLoaded && performance.now() - t0 < 6000) return setTimeout(libre, 300); for (let r = 0; r < 90; r += 6) for (let a = 0; a < (r ? 8 : 1); a++) { const [x, y] = deplace(lon * R, lat * R, a * Math.PI / 4, r), h = hauteur(bat, x, y), t = terrain(x, y); if (h === undefined || t === undefined || h < Math.max(t, r ? -1e4 : pont) + 1) { if (r) { j.lon = x; j.lat = y; j.sol = null; } return; } } }; if (j.v === 0) setTimeout(libre, 900);
 	dire(nom + '. Bonne balade !'); setTimeout(() => ouSuisJe(false), 1500);
 }
 let attend = 0; $('recherche').addEventListener('input', () => { clearTimeout(attend); attend = setTimeout(cherche, 300); });
@@ -215,7 +214,7 @@ const teinteArbres = () => new C.Cesium3DTileStyle({ color: nuit ? "color('#4a5a
 function commande(k) {
 	const M = MONT[j.m]; if (k === 'ArrowUp' || k === 'ArrowDown') { const g = borne(j.g + (k === 'ArrowUp' ? 1 : -1), 0, 3); if (g !== j.g) { j.g = g; dire(M.noms[g]); } }
 	else if (k === ' ') { if (j.m === 0 && j.saut < 0) { j.saut = 0; coup(900, 0.08, 0.1); } else if (j.m === 1) hurle(); else if (M.poste) coup(420, 0.5, 0.15); }
-	else if (k === 'v') change((voulu + 1) % 5); else if (k === 'f') { if (j.m < 4) { j.interieur = !j.interieur; dire(j.interieur ? (M.poste ? 'Au volant.' : 'Vue du cavalier.') : 'Vue de derrière.'); } }
+	else if (k === 'v') change((voulu + 1) % 4); else if (k === 'f') { if (j.m < 3) { j.interieur = !j.interieur; dire(j.interieur ? (M.poste ? 'Au volant.' : 'Vue du cavalier.') : 'Vue de derrière.'); } }
 	else if (k === 'y') setTimeout(() => { $('voyage').showModal(); $('recherche').value = ''; $('trouve').replaceChildren(); $('recherche').focus(); }, 0); else if (k === 'm') ouvreCarte(); else if (k === 'i') ouSuisJe(true);
 	else if (k === 'z') { pose(!nuit); dire(nuit ? 'La nuit tombe. La lune est levée.' : 'Le jour se lève.'); }
 	else if (k === 'o') { voirArbres = !voirArbres; if (arbres) arbres.show = voirArbres; dire(voirArbres ? 'Arbres visibles.' : 'Arbres masqués.'); }
@@ -223,7 +222,7 @@ function commande(k) {
 }
 function hurle() { if (!son) return; const t = son.currentTime, o = son.createOscillator(), g = son.createGain(); o.type = 'triangle'; o.frequency.setValueAtTime(260, t); o.frequency.linearRampToValueAtTime(560, t + 0.7); o.frequency.setValueAtTime(560, t + 1.6); o.frequency.linearRampToValueAtTime(300, t + 2.7); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.16, t + 0.5); g.gain.linearRampToValueAtTime(0, t + 2.7); o.connect(g); g.connect(son.destination); o.start(); o.stop(t + 2.8); }
 let voulu = 0;
-async function change(k) { voulu = k; if (MONT[k].f && !MONT[k].modele) dire('Un instant : ' + MONT[k].nom + ' arrive.'); try { await charge(k); } catch (e) { MONT[k].attente = null; dire('Cette monture ne se charge pas.'); return; } if (voulu !== k) return; const a = MONT[j.m]; if (a.modele) a.modele.show = false; if (a.dedans) a.dedans.show = false; if (k === 4) j.vol = 60; j.m = k; j.v = 0; j.g = 0; j.interieur = false; animee = ''; dire('Vous voyagez avec : ' + MONT[k].nom + '.' + (MONT[k].poste ? ' F pour voir le volant.' : k === 4 ? ' Page haut et page bas pour l’altitude.' : '')); }
+async function change(k) { voulu = k; if (MONT[k].f && !MONT[k].modele) dire('Un instant : ' + MONT[k].nom + ' arrive.'); try { await charge(k); } catch (e) { MONT[k].attente = null; dire('Cette monture ne se charge pas.'); return; } if (voulu !== k) return; const a = MONT[j.m]; if (a.modele) a.modele.show = false; if (a.dedans) a.dedans.show = false; if (k === 3) j.vol = 60; j.m = k; j.v = 0; j.g = 0; j.interieur = false; animee = ''; dire('Vous voyagez avec : ' + MONT[k].nom + '.' + (MONT[k].poste ? ' F pour voir le volant.' : k === 3 ? ' Page haut et page bas pour l’altitude.' : '')); }
 const norme = (e) => e.key.length === 1 ? e.key.toLowerCase() : e.key;
 addEventListener('keydown', (e) => { if (!j.pret || document.querySelector('dialog[open]') || e.metaKey || e.ctrlKey || e.altKey) return; const k = norme(e); if (k === 'Tab' || (k === ' ' || k === 'Enter') && document.activeElement?.tagName === 'BUTTON' && document.activeElement.matches(':focus-visible')) return; if (k.startsWith('Arrow') || k.startsWith('Page') || k === ' ') e.preventDefault(); touches[k] = true; if (!e.repeat) commande(k); });
 addEventListener('keyup', (e) => { touches[norme(e)] = false; }); addEventListener('blur', () => { for (const k in touches) touches[k] = false; });
@@ -234,7 +233,7 @@ for (const b of document.querySelectorAll('[data-ferme]')) b.onclick = () => b.c
 let av = performance.now(), im = 0, tq = av, tl = 0, qualite = 1;
 scene.preUpdate.addEventListener(() => {
 	const t = performance.now(), dt = (t - av) / 1000; av = t; if (!j.pret || occupe) return; pasDeJeu(dt); im++;
-	if (t - tl > 900) { tl = t; allureTexte(); if (j.m !== 4) ouSuisJe(false); const [x, y] = merc(j.lon / R, j.lat / R); if (!$('carte').open) dessine($('mini'), x, y, 17.4, () => {}); }
+	if (t - tl > 900) { tl = t; allureTexte(); if (j.m !== 3) ouSuisJe(false); const [x, y] = merc(j.lon / R, j.lat / R); if (!$('carte').open) dessine($('mini'), x, y, 17.4, () => {}); }
 	if (t - tq > 5000) { const f = im * 1000 / (t - tq); tq = t; im = 0; if (f < 24 && !window.__fixe && qualite < 4) { qualite++; regle(); } window.__ips = f; }
 });
 function regle() { vue.resolutionScale = [1, 1, 0.85, 0.7, 0.55][qualite]; globe.maximumScreenSpaceError = [0, 1.6, 2, 2.7, 3.5][qualite]; if (bat) bat.maximumScreenSpaceError = [0, 14, 18, 26, 36][qualite]; if (arbres) arbres.maximumScreenSpaceError = [0, 14, 20, 30, 44][qualite]; }
@@ -251,7 +250,7 @@ async function demarre() {
 	fetch('ponts.json').then((r) => r.json()).then(rangePonts).catch(() => {});
 	tuiles('ch.swisstopo.vegetation.3d', {}).then((t) => { arbres = t; if (t) { t.show = voirArbres; t.style = teinteArbres(); } regle(); });
 	etat('Prêt. Les bâtiments et les arbres arrivent pendant la balade.'); $('partir').disabled = false; $('partir').focus(); document.documentElement.dataset.pret = '1';
-	setTimeout(async () => { for (const k of [1, 2, 3]) try { await charge(k); } catch (e) { MONT[k].attente = null; } }, 4000);
+	setTimeout(async () => { for (const k of [1, 2]) try { await charge(k); } catch (e) { MONT[k].attente = null; } }, 4000);
 }
 $('partir').onclick = () => { sons(); $('accueil').remove(); dire(DEPART.nom + '. Flèche du haut pour avancer.'); };
 fetch('villes.json').then((r) => r.json()).then((L) => $('liste').replaceChildren(...L.map(([n, lon, lat]) => { const b = document.createElement('button'); b.textContent = n; b.onclick = () => { $('voyage').close(); aller(lon, lat, n); }; return b; })));
