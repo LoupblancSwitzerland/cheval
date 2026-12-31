@@ -24,15 +24,19 @@ function coup(f, d, g, bruit) { if (!son) return; const t = son.currentTime, a =
 // ---------------------------------------------------------------- la scène
 C.CreditDisplay.cesiumCredit = new C.Credit('<a href="https://cesium.com/platform/cesiumjs/" target="_blank">CesiumJS</a>', true);
 C.RequestScheduler.maximumRequestsPerServer = 18;
-const vue = new C.Viewer('vue', { baseLayer: false, animation: false, timeline: false, baseLayerPicker: false, geocoder: false, homeButton: false, sceneModePicker: false, navigationHelpButton: false, fullscreenButton: false, infoBox: false, selectionIndicator: false, scene3DOnly: true, msaaSamples: window.__fixe || matchMedia('(pointer:coarse)').matches ? 1 : 4, contextOptions: { webgl: { powerPreference: 'high-performance' } } });
+const vue = new C.Viewer('vue', { baseLayer: false, animation: false, timeline: false, baseLayerPicker: false, geocoder: false, homeButton: false, sceneModePicker: false, navigationHelpButton: false, fullscreenButton: false, infoBox: false, selectionIndicator: false, scene3DOnly: true, msaaSamples: window.__fixe || matchMedia('(pointer:coarse)').matches ? 1 : 2, orderIndependentTranslucency: false, contextOptions: { webgl: { powerPreference: 'high-performance' } } });
 const scene = vue.scene, globe = scene.globe, cam = vue.camera;
-scene.screenSpaceCameraController.enableInputs = false; globe.baseColor = C.Color.fromCssColorString('#7f8f63'); globe.depthTestAgainstTerrain = true; globe.maximumScreenSpaceError = 1.6; globe.tileCacheSize = 300; globe.preloadSiblings = true; globe.preloadAncestors = true;
+scene.screenSpaceCameraController.enableInputs = false; globe.baseColor = C.Color.fromCssColorString('#7f8f63'); globe.depthTestAgainstTerrain = true; globe.maximumScreenSpaceError = 3; globe.tileCacheSize = 160; globe.preloadSiblings = false; globe.preloadAncestors = true;
 cam.frustum.near = 0.1; cam.frustum.fov = 62 * R; scene.fog.density = 0.00018; vue.clock.shouldAnimate = true;
 const suisse = C.Rectangle.fromDegrees(5.9, 45.75, 10.6, 47.85);
 const couches = [
 	new C.WebMapTileServiceImageryProvider({ url: 'https://data.geopf.fr/wmts', layer: 'ORTHOIMAGERY.ORTHOPHOTOS', style: 'normal', format: 'image/jpeg', tileMatrixSetID: 'PM', maximumLevel: 19, credit: 'IGN' }),
 	new C.UrlTemplateImageryProvider({ url: WMTS + 'ch.swisstopo.swissimage/default/current/3857/{z}/{x}/{y}.jpeg', minimumLevel: 8, maximumLevel: 20, rectangle: suisse, credit: new C.Credit('<a href="https://www.swisstopo.admin.ch/" target="_blank">© swisstopo</a>', true) }),
-].map((p) => globe && vue.imageryLayers.addImageryProvider(p));
+];
+// Chaque photo n'est demandée que du bon côté de la frontière (grille de 3 km : 0 dehors, 1 à cheval, 2 en Suisse).
+let grille = null; const vide = document.createElement('canvas'); vide.width = vide.height = 1; const cote = (x, y, z) => { if (!grille || z < 13) return '1'; const d = 2 ** (z - 13), l = grille.g[Math.floor(y / d) - grille.y]; return (l && l[Math.floor(x / d) - grille.x]) || '0'; };
+couches.forEach((p, i) => { const o = p.requestImage.bind(p); p.requestImage = (x, y, z, r) => cote(x, y, z) === (i ? '0' : '2') ? Promise.resolve(vide) : o(x, y, z, r); });
+const calques = [];
 let bat = null, arbres = null, voirArbres = true;
 
 // Façades : des fenêtres dessinées sur les murs clairs, éclairées la nuit.
@@ -80,7 +84,22 @@ function allure(M, n) { const cle = j.m + n; if (animee === cle) return; animee 
 // ---------------------------------------------------------------- sol, ponts, murs
 const _c = new C.Cartographic(), deplace = (lon, lat, cap, d, lateral = 0) => { const e = Math.sin(cap) * d + Math.cos(cap) * lateral, n = Math.cos(cap) * d - Math.sin(cap) * lateral; return [lon + e / (6378137 * Math.cos(lat)), lat + n / 6367000]; };
 const terrain = (lon, lat) => { _c.longitude = lon; _c.latitude = lat; _c.height = 0; return globe.getHeight(_c); };
-function hauteur(tuiles, lon, lat) { if (!tuiles || !tuiles.show) return undefined; try { return tuiles.getHeight(new C.Cartographic(lon, lat, 0), scene); } catch (e) { return undefined; } }
+// Hauteur des toits : chaque tuile de bâtiments proche est rangée une seule fois dans des cases de dix mètres.
+const index = new WeakMap(), _q = new C.Cartesian3(), _t = [new C.Cartesian3(), new C.Cartesian3(), new C.Cartesian3()], CASE = 10;
+function range(tuile) {
+	const mo = tuile.content && tuile.content._model; if (!mo || !mo.ready) return; const e = C.Transforms.eastNorthUpToFixedFrame(tuile.contentBoundingVolume.boundingSphere.center), inv = C.Matrix4.inverseTransformation(e, new C.Matrix4()), T = [], cases = new Map(), m = new C.Matrix4();
+	C.ModelReader.forEachPrimitive(mo, {}, (rp, p, instances) => { const at = p.attributes.find((x) => x.semantic === 'POSITION'); if (!at || !p.indices) return; const V = C.ModelReader.readAttributeAsTypedArray(at), I = C.ModelReader.readIndicesAsTypedArray(p.indices); if (!V || !I) return; const pas = V.length / at.count;
+		for (const q of instances) { C.Matrix4.multiply(inv, q.transform, m); const n = at.count, L = new Float32Array(n * 3); for (let i = 0; i < n; i++) { const x = V[i * pas], y = V[i * pas + 1], z = V[i * pas + 2]; for (let k = 0; k < 3; k++) L[i * 3 + k] = m[k] * x + m[k + 4] * y + m[k + 8] * z + m[k + 12]; }
+			for (let i = 0; i < I.length; i += 3) { const a = I[i] * 3, b = I[i + 1] * 3, c = I[i + 2] * 3, ax = L[a], ay = L[a + 1], bx = L[b], by = L[b + 1], cx = L[c], cy = L[c + 1]; if (Math.abs((bx - ax) * (cy - ay) - (cx - ax) * (by - ay)) < 0.02) continue; // mur vertical
+				const k = T.length; T.push(ax, ay, L[a + 2], bx, by, L[b + 2], cx, cy, L[c + 2]); const X1 = Math.floor(Math.max(ax, bx, cx) / CASE), Y1 = Math.floor(Math.max(ay, by, cy) / CASE); for (let X = Math.floor(Math.min(ax, bx, cx) / CASE); X <= X1; X++) for (let Y = Math.floor(Math.min(ay, by, cy) / CASE); Y <= Y1; Y++) { const g = X * 65536 + Y, l = cases.get(g); if (l) l.push(k); else cases.set(g, [k]); } } } });
+	const h0 = C.Cartographic.fromCartesian(tuile.contentBoundingVolume.boundingSphere.center).height; index.set(tuile, { inv, T: new Float32Array(T), cases, h0 });
+}
+// Une tuile par image au plus, la plus proche d'abord.
+function rangeProches() { if (!bat || !bat.show) return; let m = null, d = 260; for (const t of bat._selectedTiles) { if (index.has(t)) continue; const b = t.contentBoundingVolume.boundingSphere, e = C.Cartesian3.distance(b.center, P) - b.radius; if (e < d) { d = e; m = t; } } if (m) try { range(m); } catch (e) { index.set(m, { cases: new Map() }); console.warn(e); } }
+function hauteur(tuiles, lon, lat) { if (!tuiles || !tuiles.show) return undefined; let h; const w = C.Cartesian3.fromRadians(lon, lat, j.h || 400, undefined, _q), W = _t[0];
+	for (const t of tuiles._selectedTiles) { const b = t.contentBoundingVolume.boundingSphere, i = index.get(t); if (!i || !i.inv || C.Cartesian3.distance(b.center, w) > b.radius + 400) continue; C.Matrix4.multiplyByPoint(i.inv, w, W); const x = W.x, y = W.y, l = i.cases.get(Math.floor(x / CASE) * 65536 + Math.floor(y / CASE)); if (!l) continue; const T = i.T;
+		for (const k of l) { const ax = T[k], ay = T[k + 1], bx = T[k + 3] - ax, by = T[k + 4] - ay, cx = T[k + 6] - ax, cy = T[k + 7] - ay, D = bx * cy - cx * by, u = ((x - ax) * cy - cx * (y - ay)) / D, v = (bx * (y - ay) - (x - ax) * by) / D; if (u < 0 || v < 0 || u + v > 1) continue; const z = T[k + 2] + u * (T[k + 5] - T[k + 2]) + v * (T[k + 8] - T[k + 2]) + i.h0; if (h === undefined || z > h) h = z; } }
+	return h; }
 let pont = -1e4, pontT = 0, murT = 0;
 // Un lac est le seul terrain parfaitement plat sur quatre-vingts mètres.
 function eau(lon, lat) { const h = terrain(lon, lat); if (h === undefined) return false; for (let a = 0; a < 4; a++) { const [x, y] = deplace(lon, lat, a * Math.PI / 2 + 0.4, 40), t = terrain(x, y); if (t === undefined || Math.abs(t - h) > 0.012) return false; } return true; }
@@ -146,7 +165,7 @@ function camera(M, dt, auto, drone) {
 	else if (drone) { ox = oy = oz = 0; pi = -borne(0.10 + j.vol / 2600, 0.10, 0.55); }
 	else {
 		// la caméra se rapproche si un mur passe derrière nous
-		recT -= dt; if (recT <= 0) { recT = 0.18; const [a, b] = deplace(j.lon, j.lat, camCap, -M.rec * 0.95), h = hauteur(bat, a, b); recul = h !== undefined && h > j.h + M.haut - 0.6 ? 0.42 : 1; }
+		recT -= dt; if (recT <= 0 && (j.v > 0.05 || Math.abs(j.tour) > 0.01 || recT < -1.5)) { recT = 0.18; const [a, b] = deplace(j.lon, j.lat, camCap, -M.rec * 0.95), h = hauteur(bat, a, b); recul = h !== undefined && h > j.h + M.haut - 0.6 ? 0.42 : 1; }
 		M.r = (M.r ?? 1) + (recul - (M.r ?? 1)) * Math.min(1, dt * 5); const d = M.rec * M.r; ox = -Math.sin(camCap) * d; oy = -Math.cos(camCap) * d; oz = M.haut * (0.7 + 0.3 * M.r); const [a, b] = deplace(j.lon, j.lat, camCap, -d), t = terrain(a, b); if (t !== undefined) oz = Math.max(oz, t + 1.2 - j.h); pi = Math.atan2(M.h * 0.72 - oz, d + 3.5); }
 	C.Matrix4.multiplyByPoint(enu, new C.Cartesian3(ox, oy, oz), camP); const c = Math.cos(pi), s = Math.sin(pi);
 	C.Matrix4.multiplyByPointAsVector(enu, new C.Cartesian3(Math.sin(regard) * c, Math.cos(regard) * c, s), camD); C.Matrix4.multiplyByPointAsVector(enu, new C.Cartesian3(-Math.sin(regard) * s, -Math.cos(regard) * s, c), camU);
@@ -203,7 +222,7 @@ $('plus').onclick = () => zoom(1); $('moins').onclick = () => zoom(-1); $('mini'
 // ---------------------------------------------------------------- jour et nuit
 function pose(n) {
 	nuit = n; vue.clock.currentTime = C.JulianDate.fromIso8601(n ? '2026-12-23T22:20:00Z' : '2026-06-21T09:40:00Z'); facades.setUniform('u_nuit', n ? 1 : 0);
-	for (const l of couches) { l.brightness = n ? 0.20 : 1; l.saturation = n ? 0.55 : 1; l.hue = n ? 0.0 : 0; }
+	for (const l of calques) { l.brightness = n ? 0.20 : 1; l.saturation = n ? 0.55 : 1; l.hue = n ? 0.0 : 0; }
 	scene.light = n ? new C.DirectionalLight({ direction: C.Cartesian3.normalize(C.Cartesian3.negate(C.Cartesian3.add(P, new C.Cartesian3(2e6, 2e6, 0), new C.Cartesian3()), new C.Cartesian3()), new C.Cartesian3()), color: new C.Color(0.55, 0.68, 1), intensity: 0.55 }) : new C.SunLight({ intensity: 2.6 });
 	scene.skyAtmosphere.show = globe.showGroundAtmosphere = !n; scene.fog.enabled = !n; scene.backgroundColor = C.Color.fromCssColorString('#050a18'); for (const M of MONT) ombre(M); scene.fog.minimumBrightness = n ? 0.0 : 0.03; if (arbres) arbres.style = teinteArbres(); refaitPonts();
 }
@@ -217,7 +236,8 @@ function commande(k) {
 	else if (k === 'v') change((voulu + 1) % 4); else if (k === 'f') { if (j.m < 3) { j.interieur = !j.interieur; dire(j.interieur ? (M.poste ? 'Au volant.' : 'Vue du cavalier.') : 'Vue de derrière.'); } }
 	else if (k === 'y') setTimeout(() => { $('voyage').showModal(); $('recherche').value = ''; $('trouve').replaceChildren(); $('recherche').focus(); }, 0); else if (k === 'm') ouvreCarte(); else if (k === 'i') ouSuisJe(true);
 	else if (k === 'z') { pose(!nuit); dire(nuit ? 'La nuit tombe. La lune est levée.' : 'Le jour se lève.'); }
-	else if (k === 'o') { voirArbres = !voirArbres; if (arbres) arbres.show = voirArbres; dire(voirArbres ? 'Arbres visibles.' : 'Arbres masqués.'); }
+	else if (k === 'o') { voirArbres = !voirArbres; if (voirArbres && qualite === 0) { qualite = 1; choisie = true; } regle(); dire(voirArbres ? 'Arbres visibles.' : 'Arbres masqués.'); }
+	else if (k === 'q') { qualite = (qualite + 1) % NIVEAUX.length; choisie = true; try { localStorage.setItem('qualite', qualite); } catch (e) { /* rien */ } regle(); dire('Image ' + NIVEAUX[qualite].nom + '.'); }
 	else if (k === 's') { voix = !voix; try { localStorage.setItem('voix', voix ? 'oui' : 'non'); } catch (e) { /* rien */ } dire(voix ? 'Voix activée.' : 'Voix coupée.', true); }
 }
 function hurle() { if (!son) return; const t = son.currentTime, o = son.createOscillator(), g = son.createGain(); o.type = 'triangle'; o.frequency.setValueAtTime(260, t); o.frequency.linearRampToValueAtTime(560, t + 0.7); o.frequency.setValueAtTime(560, t + 1.6); o.frequency.linearRampToValueAtTime(300, t + 2.7); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.16, t + 0.5); g.gain.linearRampToValueAtTime(0, t + 2.7); o.connect(g); g.connect(son.destination); o.start(); o.stop(t + 2.8); }
@@ -230,27 +250,35 @@ for (const b of document.querySelectorAll('[data-t]')) { const k = b.dataset.t, 
 for (const b of document.querySelectorAll('[data-ferme]')) b.onclick = () => b.closest('dialog').close();
 
 // ---------------------------------------------------------------- boucle et qualité
-let av = performance.now(), im = 0, tq = av, tl = 0, qualite = 1;
+const NIVEAUX = [ // échelle, lissage, sol, bâtiments, arbres
+	{ nom: 'légère', e: 0.6, l: 1, s: 6, b: 60, a: 0, db: 1800, da: 0 }, { nom: 'rapide', e: 0.8, l: 1, s: 4.2, b: 40, a: 70, db: 2800, da: 500 }, { nom: 'normale', e: 1, l: 2, s: 3, b: 26, a: 44, db: 4500, da: 1000 }, { nom: 'belle', e: 1, l: 4, s: 1.8, b: 16, a: 20, db: 9000, da: 2500 }];
+let av = performance.now(), im = 0, tq = av, tl = 0, lent = 0, qualite = matchMedia('(pointer:coarse)').matches ? 1 : 2, choisie = false, calme = 0, vuP = '';
+try { const q = localStorage.getItem('qualite'); if (NIVEAUX[q]) { qualite = +q; choisie = true; } } catch (e) { /* rien */ }
 scene.preUpdate.addEventListener(() => {
-	const t = performance.now(), dt = (t - av) / 1000; av = t; if (!j.pret || occupe) return; pasDeJeu(dt); im++;
-	if (t - tl > 900) { tl = t; allureTexte(); if (j.m !== 3) ouSuisJe(false); const [x, y] = merc(j.lon / R, j.lat / R); if (!$('carte').open) dessine($('mini'), x, y, 17.4, () => {}); }
-	if (t - tq > 5000) { const f = im * 1000 / (t - tq); tq = t; im = 0; if (f < 24 && !window.__fixe && qualite < 4) { qualite++; regle(); } window.__ips = f; }
+	const t = performance.now(), dt = (t - av) / 1000; av = t; if (!j.pret || occupe) return; if (dt > 4) { im = 0; tq = t; } pasDeJeu(dt); rangeProches(); im++;
+	if (t - tl > 900) { tl = t; allureTexte(); if (j.m !== 3) ouSuisJe(false); const [x, y] = merc(j.lon / R, j.lat / R), c = [x.toFixed(8), y.toFixed(8), j.cap.toFixed(2)] + ''; if (!$('carte').open && c !== vuP) { dessine($('mini'), x, y, 17.4, () => { vuP = ''; }); vuP = c; } }
+	// à l'arrêt, une fois le décor arrivé, vingt images par seconde suffisent
+	calme = j.v < 0.05 && !Object.values(touches).some(Boolean) && Math.abs(j.tour) < 0.01 && j.saut < 0 && globe.tilesLoaded ? calme + dt : 0; const repos = calme > 2; if (repos !== !!vue.targetFrameRate) { vue.targetFrameRate = repos ? 20 : undefined; im = 0; tq = t; }
+	if (t - tq > 3000) { const f = im * 1000 / (t - tq); tq = t; im = 0; window.__ips = f; lent = f < 27 && !repos ? lent + 1 : 0; if (lent > 1 && !choisie && !window.__fixe && qualite > 0) { lent = 0; qualite--; regle(); } }
 });
-function regle() { vue.resolutionScale = [1, 1, 0.85, 0.7, 0.55][qualite]; globe.maximumScreenSpaceError = [0, 1.6, 2, 2.7, 3.5][qualite]; if (bat) bat.maximumScreenSpaceError = [0, 14, 18, 26, 36][qualite]; if (arbres) arbres.maximumScreenSpaceError = [0, 14, 20, 30, 44][qualite]; }
+// Au-delà d'une certaine distance, bâtiments et arbres ne sont ni demandés ni dessinés ; le drone voit plus loin.
+const portees = new Map(); function porte(t, cle) { portees.set(t, cle); const p = Object.getPrototypeOf(t.root); if (p.__porte) return; p.__porte = true; const v = p.visibility; p.visibility = function (...x) { const c = portees.get(this._tileset); return c && this._distanceToCamera > NIVEAUX[qualite][c] * (j.m === 3 ? 1 + Math.min(1.5, j.vol / 400) : 1) ? C.CullingVolume.MASK_OUTSIDE : v.apply(this, x); }; }
+function regle() { const n = NIVEAUX[qualite]; vue.resolutionScale = n.e; scene.msaaSamples = n.l; scene.fog.screenSpaceErrorFactor = [6, 5, 3, 2][qualite]; globe.maximumScreenSpaceError = n.s; if (bat) { bat.maximumScreenSpaceError = n.b; porte(bat, 'db'); } if (arbres) { porte(arbres, 'da'); arbres.maximumScreenSpaceError = n.a || 200; arbres.show = voirArbres && n.a > 0; } }
 
 // ---------------------------------------------------------------- démarrage
-async function tuiles(n, o) { try { return scene.primitives.add(await C.Cesium3DTileset.fromUrl(GEO + n + '/v1/tileset.json', { maximumScreenSpaceError: 16, skipLevelOfDetail: false, dynamicScreenSpaceError: true, cacheBytes: 384 * 2 ** 20, maximumCacheOverflowBytes: 256 * 2 ** 20, ...o })); } catch (e) { console.warn(n, e); return null; } }
+async function tuiles(n, o) { try { return scene.primitives.add(await C.Cesium3DTileset.fromUrl(GEO + n + '/v1/tileset.json', { maximumScreenSpaceError: 40, skipLevelOfDetail: false, dynamicScreenSpaceError: true, dynamicScreenSpaceErrorDensity: 5e-4, dynamicScreenSpaceErrorFactor: 40, cacheBytes: 160 * 2 ** 20, maximumCacheOverflowBytes: 128 * 2 ** 20, ...o })); } catch (e) { console.warn(n, e); return null; } }
 async function demarre() {
 	const etat = (t) => { $('etat').textContent = t; };
 	try {
-		etat('Relief et photos de swisstopo…'); const [, q] = await Promise.all([charge(0), C.CesiumTerrainProvider.fromUrl(GEO + 'ch.swisstopo.terrain.3d/v1', { requestVertexNormals: true, credit: 'swisstopo' }).then(async (p) => { vue.terrainProvider = p; return C.sampleTerrainMostDetailed(p, [C.Cartographic.fromDegrees(DEPART.lon, DEPART.lat)]); })]);
+		etat('Relief et photos de swisstopo…'); const [, , q] = await Promise.all([charge(0), fetch('frontiere.json').then((r) => r.json()).then((g) => { grille = g; }).catch(() => {}).then(() => { calques.push(...couches.map((p) => vue.imageryLayers.addImageryProvider(p))); }), C.CesiumTerrainProvider.fromUrl(GEO + 'ch.swisstopo.terrain.3d/v1', { credit: 'swisstopo' }).then(async (p) => { vue.terrainProvider = p; return C.sampleTerrainMostDetailed(p, [C.Cartographic.fromDegrees(DEPART.lon, DEPART.lat)]); })]);
 		j.sol = q[0].height; j.h = j.sol; C.Cartesian3.fromRadians(j.lon, j.lat, j.h, undefined, P); pose(false); j.pret = true;
 	} catch (e) { console.error(e); etat('Le jeu ne peut pas démarrer : les données de swisstopo ne répondent pas, ou ce navigateur ne permet pas la 3D.'); return; }
-	tuiles('ch.swisstopo.swissbuildings3d.3d', { customShader: facades, enableCollision: true }).then((t) => { bat = t; regle(); });
+	tuiles('ch.swisstopo.swissbuildings3d.3d', { customShader: facades }).then((t) => { bat = t; regle(); });
 	fetch('ponts.json').then((r) => r.json()).then(rangePonts).catch(() => {});
-	tuiles('ch.swisstopo.vegetation.3d', {}).then((t) => { arbres = t; if (t) { t.show = voirArbres; t.style = teinteArbres(); } regle(); });
+	const t0 = performance.now(), apres = (f, max) => { const v = () => (globe.tilesLoaded && bat && bat.tilesLoaded) || performance.now() - t0 > max ? f() : setTimeout(v, 400); setTimeout(v, 1500); };
+	apres(() => tuiles('ch.swisstopo.vegetation.3d', {}).then((t) => { arbres = t; if (t) t.style = teinteArbres(); regle(); }), 9000); regle();
 	etat('Prêt. Les bâtiments et les arbres arrivent pendant la balade.'); $('partir').disabled = false; $('partir').focus(); document.documentElement.dataset.pret = '1';
-	setTimeout(async () => { for (const k of [1, 2]) try { await charge(k); } catch (e) { MONT[k].attente = null; } }, 4000);
+	apres(async () => { for (const k of [1, 2]) try { await charge(k); } catch (e) { MONT[k].attente = null; } }, 20000);
 }
 $('partir').onclick = () => { sons(); $('accueil').remove(); dire(DEPART.nom + '. Flèche du haut pour avancer.'); };
 fetch('villes.json').then((r) => r.json()).then((L) => $('liste').replaceChildren(...L.map(([n, lon, lat]) => { const b = document.createElement('button'); b.textContent = n; b.onclick = () => { $('voyage').close(); aller(lon, lat, n); }; return b; })));

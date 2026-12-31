@@ -5,7 +5,7 @@
 <meta name="description" content="Promenade à cheval en 3D sur les photos aériennes, le relief et les bâtiments de swisstopo, dans toute la Suisse.">
 <meta name="theme-color" content="#0b2a45"><link rel="icon" href="icone.png">
 <link rel="preconnect" href="https://3d.geo.admin.ch" crossorigin><link rel="preconnect" href="https://wmts.geo.admin.ch" crossorigin>
-<link rel="stylesheet" href="lib/Widgets/CesiumWidget/CesiumWidget.css">
+<link rel="preload" href="lib/Cesium.js" as="script"><link rel="preload" href="cheval.glb" as="fetch" crossorigin><link rel="stylesheet" href="lib/Widgets/CesiumWidget/CesiumWidget.css">
 <style>
 *{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:#0b2a45;color:#fff;font:17px/1.4 system-ui,sans-serif}
 #vue{position:fixed;inset:0}#vue .cesium-viewer,#vue .cesium-viewer-cesiumWidgetContainer,#vue .cesium-widget,#vue canvas{width:100%;height:100%;position:absolute;inset:0;touch-action:none}#vue .cesium-viewer-bottom{position:absolute;left:6px;bottom:2px;z-index:2}
@@ -14,8 +14,8 @@
 #lieu{font-weight:650}#message{min-height:1.4em}
 #mini{position:fixed;right:max(12px,env(safe-area-inset-right));top:12px;width:180px;height:180px;border-radius:12px;border:2px solid #fff;cursor:pointer;background:#dfe6d8}
 #barre{position:fixed;left:0;right:0;bottom:max(26px,env(safe-area-inset-bottom));display:flex;flex-wrap:wrap;gap:6px;justify-content:center;padding:0 10px;pointer-events:none}
-button,input{font:600 16px system-ui,sans-serif}
-button{pointer-events:auto;min-height:42px;padding:6px 13px;border:1px solid rgba(255,255,255,.35);border-radius:9px;background:rgba(9,27,44,.88);color:#fff;cursor:pointer}
+button,input{font:600 15px system-ui,sans-serif}
+button{pointer-events:auto;min-height:42px;padding:6px 10px;border:1px solid rgba(255,255,255,.35);border-radius:9px;background:rgba(9,27,44,.88);color:#fff;cursor:pointer}
 button:hover{background:#17496f}button:focus-visible,input:focus-visible,canvas:focus-visible{outline:3px solid #ffd447;outline-offset:2px}
 dialog{border:0;border-radius:14px;background:#0f2c46;color:#fff;padding:18px;max-width:min(980px,96vw);max-height:92vh;overflow:auto}dialog::backdrop{background:rgba(0,0,0,.45)}
 h1,h2{margin:0 0 8px;font-size:25px}#liste{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:7px;margin:12px 0}
@@ -31,12 +31,12 @@ h1,h2{margin:0 0 8px;font-size:25px}#liste{display:grid;grid-template-columns:re
 <canvas id="mini" width="360" height="360" role="img" aria-label="Petite carte. Touche M pour la grande."></canvas>
 <div id="manette" aria-hidden="true"><span></span><button data-t="ArrowUp">▲</button><span></span><button data-t="ArrowLeft">◀</button><button data-t="ArrowDown">▼</button><button data-t="ArrowRight">▶</button></div>
 <div id="barre">
-<button data-t="ArrowUp">Plus vite</button><button data-t="ArrowDown">Moins vite</button><button data-t=" ">Sauter</button><button data-t="v">Changer (V)</button><button data-t="f">Vue (F)</button><button data-t="y">Voyager (Y)</button><button data-t="m">Carte (M)</button><button data-t="i">Où suis-je (I)</button><button data-t="z">Nuit (Z)</button><button data-t="o">Arbres (O)</button><button data-t="s">Voix (S)</button></div>
+<button data-t="ArrowUp">Plus vite</button><button data-t="ArrowDown">Moins vite</button><button data-t=" ">Sauter</button><button data-t="v">Changer (V)</button><button data-t="f">Vue (F)</button><button data-t="y">Voyager (Y)</button><button data-t="m">Carte (M)</button><button data-t="i">Où suis-je (I)</button><button data-t="z">Nuit (Z)</button><button data-t="o">Arbres (O)</button><button data-t="q">Image (Q)</button><button data-t="s">Voix (S)</button></div>
 <dialog id="voyage" aria-labelledby="tv"><h2 id="tv">Où voulez-vous aller ?</h2><label for="recherche">Une adresse, un village ou un sommet, dans toute la Suisse</label><input id="recherche" autocomplete="off" placeholder="Par exemple : Cervin, ou Grand-Rue 40 Genève"><div id="trouve"></div><div id="liste"></div><button data-ferme>Fermer (Échap)</button></dialog>
 <dialog id="carte" aria-labelledby="tc"><h2 id="tc">Carte nationale</h2><canvas id="plan" tabindex="0" aria-label="Carte. Cliquez pour vous y rendre. Flèches pour déplacer, plus et moins pour zoomer."></canvas><p>Cliquez pour vous y rendre. Glissez pour déplacer, molette pour agrandir.</p><button id="plus">Agrandir (+)</button> <button id="moins">Réduire (−)</button> <button data-ferme>Fermer (Échap)</button></dialog>
 <div id="accueil"><div class="boite"><h1>Balade à cheval</h1><p>Toute la Suisse, avec les photos aériennes, le relief, les bâtiments et les arbres de swisstopo.</p>
 <p id="etat" role="status">Chargement…</p><p><button id="partir" disabled>Partir en balade</button></p>
-<h2>Commandes</h2><p>Flèches : allure et direction. Espace : sauter. V : cheval, loup géant, coupé de sport ou drone. F : vue du cavalier, ou volant et tableau de bord. Y : voyager. M : carte. I : où suis-je. Z : nuit. O : arbres. S : voix. Avec le drone, page haut et page bas changent l’altitude.</p>
+<h2>Commandes</h2><p>Flèches : allure et direction. Espace : sauter. V : cheval, loup géant, coupé de sport ou drone. F : vue du cavalier, ou volant et tableau de bord. Y : voyager. M : carte. I : où suis-je. Z : nuit. O : arbres. Q : finesse de l’image, à baisser si le jeu est lent. S : voix. Avec le drone, page haut et page bas changent l’altitude.</p>
 <p>Il faut une connexion à Internet. La <a href="../balade/">version complète du jeu</a> garde les obstacles, les pièces d’or, la police et le jeu à plusieurs.</p></div></div>
-<script>window.CESIUM_BASE_URL='lib/';</script><script src="lib/Cesium.js"></script><script src="jeu.js" type="module"></script>
+<script>window.CESIUM_BASE_URL='lib/';</script><script src="lib/Cesium.js"></script><script src="jeu.js?v=2" type="module"></script>
 </body></html>
