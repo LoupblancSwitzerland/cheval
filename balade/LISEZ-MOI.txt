@@ -65,3 +65,9 @@ Correction : les quartiers de Morges et de Lausanne manquaient dans la version e
 Musées et théâtres : Musée d'art et d'histoire, Ariana, MEG, Muséum, Forces Motrices, Victoria Hall, Comédie. Immeuble aux stores jaunes du quai des Pâquis d'après photo. Tranchée couverte de Meyrin et ses accès.
 
 Parc des Bastions : Mur des Réformateurs (dix statues, bas-reliefs, devise, bassin), Université et Bibliothèque de Genève. Passerelles bloquées corrigées.
+
+31 décembre 2026 : LOUP BLANC GÉANT ET MUR DES RÉFORMATEURS
+Touche L ou bouton Loup : on se promène en loup blanc de 3,50 m (modèle 3D fourni par l'auteur, animé pour le jeu).
+Flèches : pas, trot, galop. Espace : bond. E : hurler. O : se coucher et dormir. L à nouveau : retour au cheval.
+Mur des Réformateurs refait d'après photos : Farel, Calvin, Bèze et Knox se dégagent librement du mur, sans cadre.
+La barre de boutons s'ajuste à la largeur de l'écran.

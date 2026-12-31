@@ -34,7 +34,7 @@ small{display:block;font-size:13px;color:#c5d6e4;margin-top:28px}
 <p>Promenez-vous librement dans les vraies rues du canton.</p>
 <progress id="barre" max="100" value="0" aria-label="Chargement du jeu"></progress>
 <p id="etat" role="status">Chargement du jeu…</p>
-<p>Environ 59 Mo au départ ; les autres quartiers arrivent pendant la promenade.</p>
+<p>Environ 61 Mo au départ ; les autres quartiers arrivent pendant la promenade.</p>
 <h2>Commandes</h2>
 <dl><dt>Flèches</dt><dd>avancer, ralentir, tourner</dd><dt>Espace</dt><dd>sauter</dd><dt>G</dt><dd>survoler le Grand Piton du Salève</dd><dt>Tab</dt><dd>carte : cliquez sur un lieu pour vous y rendre</dd><dt>B</dt><dd>drone ; en vol, Espace monte et Majuscule descend</dd><dt>F</dt><dd>vue du cavalier</dd><dt>2</dt><dd>à l’accueil : jouer à plusieurs</dd><dt>A</dt><dd>aller vers un ami</dd><dt>K</dt><dd>réentendre le code de la partie</dd><dt>N</dt><dd>masquer ou afficher le panneau noir</dd><dt>P</dt><dd>pause</dd></dl>
 <small>Jeu de Patrick Fabian Lange. Cartes et bâtiments : © les contributeurs d'OpenStreetMap (ODbL). Bâtiments 3D (swissBUILDINGS3D), relief et photos aériennes : © swisstopo ; IGN, RGE ALTI et BD ORTHO, licence ouverte Etalab 2.0. Bâtiments : RegBL, OFS. Voies ferrées et Arve : SITG. Cheval : Blend Swap 85327, CC BY 3.0, modifié. Jeu à plusieurs : PeerJS, licence MIT.</small>
@@ -44,7 +44,7 @@ small{display:block;font-size:13px;color:#c5d6e4;margin-top:28px}
 <button id="maj" type="button" hidden>Nouvelle version du jeu disponible : recharger</button>
 <script>
 // Une nouvelle version en ligne ? La page se recharge à l'ouverture, ou le propose pendant le jeu.
-window.VERSION = "20261230235459";
+window.VERSION = "20261231011854";
 {
 	const maj = document.getElementById('maj'), ici = new URL(location.href);
 	const aller = (v) => { ici.searchParams.set('v', v); location.replace(ici); };
@@ -64,9 +64,9 @@ window.VERSION = "20261230235459";
 </script>
 <script>
 // Le jeu est découpé en morceaux de 20 Mio, téléchargés puis recollés ici.
-const PARTS = [["donnees-00.bin", 20971520], ["donnees-01.bin", 12431792]];
+const PARTS = [["donnees-00.bin", 20971520], ["donnees-01.bin", 14848696]];
 const DEPART = [77, 78, 84];
-const TAILLES = {"index.pck": 33403312, "index.wasm": 32012415};
+const TAILLES = {"index.pck": 35820216, "index.wasm": 32012415};
 {
 	const vraiFetch = window.fetch.bind(window);
 	const pause = (ms) => new Promise((r) => setTimeout(r, ms));
