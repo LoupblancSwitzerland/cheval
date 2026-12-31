@@ -1,0 +1,6 @@
+Balade à cheval, version CesiumJS (31 décembre 2026)
+Page : index.html (à ouvrir depuis un site, pas par un double-clic).
+Relief, photos aériennes, bâtiments, arbres et cartes : © swisstopo, chargés en direct depuis geo.admin.ch. Photos hors de Suisse : IGN.
+Moteur : CesiumJS 1.148.1, licence Apache 2.0 (dossier lib).
+ponts.json : ponts routiers et passerelles de Suisse romande, d'après swissTLM3D.
+Cheval, cavalière, loup et voitures : repris de la version Godot.
