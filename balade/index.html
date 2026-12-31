@@ -54,7 +54,7 @@ small{display:block;font-size:13px;color:#c5d6e4;margin-top:28px}
 <button id="maj" type="button" hidden>Nouvelle version du jeu disponible : recharger</button>
 <script>
 // Une nouvelle version en ligne ? La page se recharge à l'ouverture, ou le propose pendant le jeu.
-window.VERSION = "20261231153201";
+window.VERSION = "20261231181253";
 {
 	const maj = document.getElementById('maj'), ici = new URL(location.href);
 	const aller = (v) => { ici.searchParams.set('v', v); location.replace(ici); };
