@@ -71,3 +71,9 @@ Touche L ou bouton Loup : on se promène en loup blanc de 3,50 m (modèle 3D fou
 Flèches : pas, trot, galop. Espace : bond. E : hurler. O : se coucher et dormir. L à nouveau : retour au cheval.
 Mur des Réformateurs refait d'après photos : Farel, Calvin, Bèze et Knox se dégagent librement du mur, sans cadre.
 La barre de boutons s'ajuste à la largeur de l'écran.
+
+31 décembre 2026 : TOUTE LA SUISSE ROMANDE
+Touche Y ou bouton Voyager : choisir parmi 44 villes et villages, de Genève à Porrentruy et à Sierre. La carte (Tab) est continue ; on peut cliquer sur n'importe quelle rue ou chemin.
+Environ 10 000 km2 : toutes les routes et chemins, 700 000 bâtiments, 2,5 millions d'arbres, voies ferrées, ponts, rivières, lacs, vignes et forêts.
+Dossier romandie : blocs de 4 km, téléchargés au fil de la promenade.
+Sources : swisstopo (swissTLM3D 2026, swissBUILDINGS3D 3.0, swissALTI3D, SWISSIMAGE, swissBOUNDARIES3D) ; lointain hors de Suisse : IGN BD ORTHO et Terrain Tiles (Mapzen, AWS) ; Léman : OpenStreetMap (ODbL).

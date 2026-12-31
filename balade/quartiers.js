@@ -25,20 +25,32 @@
 	}
 	// Téléportation : le quartier d'arrivée doit être là tout de suite.
 	function lireMaintenant(i) {
+		const b = lireSync(nom(i));
+		return b && garder(i, b);
+	}
+	function lireSync(url) {
 		for (let n = 0; n < 3; n++) {
 			try {
 				const x = new XMLHttpRequest();
-				x.open('GET', nom(i), false);
+				x.open('GET', url, false);
 				x.overrideMimeType('text/plain; charset=x-user-defined');
 				x.send();
 				if (x.status !== 200) continue;
 				const t = x.responseText, b = new Uint8Array(t.length);
 				for (let k = 0; k < t.length; k++) b[k] = t.charCodeAt(k) & 255;
-				return garder(i, b);
+				return b;
 			} catch (e) { /* on réessaie */ }
 		}
 		return null;
 	}
+	// Suisse romande : blocs de 4 km, gardés par le navigateur d'une version à l'autre.
+	const DONNEES = 'r1', blocs = new Map(), blocsEnCours = new Map(), blocsRates = new Map();
+	const urlBloc = (n) => 'romandie/' + n + '?v=' + DONNEES;
+	const garderBloc = (n, b) => {
+		blocs.delete(n); blocs.set(n, b);
+		while (blocs.size > 30) blocs.delete(blocs.keys().next().value);
+		return b;
+	};
 	let brut = null, R = 0, N = 0, Q = 1, base = 0;
 	window.BALADE = {
 		doigts: matchMedia('(pointer: coarse)').matches || (navigator.maxTouchPoints > 1 && /Mac|iPad|iPhone|Android/.test(navigator.userAgent)),
@@ -51,6 +63,17 @@
 		tuile(i, debut, taille) {
 			const b = zones.has(i) ? garder(i, zones.get(i)) : lireMaintenant(i);
 			return b ? b.slice(debut, debut + taille) : null;
+		},
+		romandie_pret(n) {
+			if (blocs.has(n)) return true;
+			if (!blocsEnCours.has(n) && !((blocsRates.get(n) || 0) > Date.now()) && blocsEnCours.size < 6)
+				blocsEnCours.set(n, octets(urlBloc(n), 3).then((b) => { garderBloc(n, b); }, () => { blocsRates.set(n, Date.now() + 15000); }).finally(() => blocsEnCours.delete(n)));
+			return false;
+		},
+		romandie(n) {
+			if (blocs.has(n)) return garderBloc(n, blocs.get(n));
+			const b = lireSync(urlBloc(n));
+			return b && garderBloc(n, b);
 		},
 		relief(i) {
 			const n = R * R, cle = 20 + i * 8, bas = 20 + N * 8 + i * n, haut = bas + N * n;
