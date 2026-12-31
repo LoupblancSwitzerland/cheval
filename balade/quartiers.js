@@ -44,7 +44,7 @@
 		return null;
 	}
 	// Suisse romande : blocs de 4 km, gardés par le navigateur d'une version à l'autre.
-	const DONNEES = 'r1', blocs = new Map(), blocsEnCours = new Map(), blocsRates = new Map();
+	const DONNEES = 'r2', blocs = new Map(), blocsEnCours = new Map(), blocsRates = new Map();
 	const urlBloc = (n) => 'romandie/' + n + '?v=' + DONNEES;
 	const garderBloc = (n, b) => {
 		blocs.delete(n); blocs.set(n, b);
