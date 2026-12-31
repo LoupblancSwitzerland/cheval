@@ -6,6 +6,12 @@
 <meta name="claude:search" content="Jeu 3D de promenade à cheval dans les rues de Genève : gare Cornavin, Vieille-Ville, place de Neuve, église du Sacré-Cœur, parc du 14-Juin, CERN, Palais des Nations, tunnels, pont de la Machine, pont des Bergues, monument Brunswick, aéroport, Balexert, La Praille, Bachet-de-Pesay, mont Salève, Jura, trams, bus TPG et trains Léman Express. On se promène librement au clavier ou en cliquant sur la carte. Écran de chargement avec un cheval noir devant le jet d'eau, puis jeu en plein écran.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="icone.png">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icone-apple.png">
+<meta name="theme-color" content="#0b2a45">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Balade à cheval">
 <style>
 :root{color-scheme:dark}
 *{box-sizing:border-box}
@@ -19,6 +25,7 @@ h2{font-size:17px;margin:28px 0 6px}
 p{margin:0 0 8px}
 progress{width:100%;height:14px;margin-top:20px;accent-color:#ffd447}
 #etat{font-weight:600}
+#installer{font:600 17px system-ui,sans-serif;padding:12px 18px;border:0;border-radius:8px;background:#ffd447;color:#10202e;cursor:pointer}#installer[hidden]{display:none}
 dl{display:grid;grid-template-columns:auto 1fr;gap:4px 18px;margin:0}
 dt{font-weight:600}dd{margin:0}
 small{display:block;font-size:13px;color:#c5d6e4;margin-top:28px}
@@ -31,12 +38,15 @@ small{display:block;font-size:13px;color:#c5d6e4;margin-top:28px}
 <img src="affiche.jpg" alt="Cheval noir devant le jet d'eau de Genève">
 <div id="texte">
 <h1>Balade à cheval – Genève</h1>
-<p>Promenez-vous librement dans les vraies rues du canton.</p>
+<p>Promenez-vous librement dans les vraies rues de Genève et de toute la Suisse romande.</p>
 <progress id="barre" max="100" value="0" aria-label="Chargement du jeu"></progress>
 <p id="etat" role="status">Chargement du jeu…</p>
 <p>Environ 62 Mo au départ ; les autres quartiers arrivent pendant la promenade.</p>
+<h2>Installer le jeu comme une application</h2>
+<p id="installation">Chrome : bouton d’installation dans la barre d’adresse. Safari sur Mac : menu Fichier, Ajouter au Dock. iPhone et iPad : Partager, Sur l’écran d’accueil.</p>
+<p><button id="installer" type="button" hidden>Installer l’application</button></p>
 <h2>Commandes</h2>
-<dl><dt>Flèches</dt><dd>avancer, ralentir, tourner</dd><dt>Espace</dt><dd>sauter</dd><dt>G</dt><dd>survoler le Grand Piton du Salève</dd><dt>Tab</dt><dd>carte : cliquez sur un lieu pour vous y rendre</dd><dt>B</dt><dd>drone ; en vol, Espace monte et Majuscule descend</dd><dt>F</dt><dd>vue du cavalier</dd><dt>2</dt><dd>à l’accueil : jouer à plusieurs</dd><dt>A</dt><dd>aller vers un ami</dd><dt>K</dt><dd>réentendre le code de la partie</dd><dt>N</dt><dd>masquer ou afficher le panneau noir</dd><dt>P</dt><dd>pause</dd></dl>
+<dl><dt>Flèches</dt><dd>avancer, ralentir, tourner</dd><dt>Espace</dt><dd>sauter</dd><dt>G</dt><dd>survoler le Grand Piton du Salève</dd><dt>Tab</dt><dd>carte : cliquez sur un lieu pour vous y rendre</dd><dt>B</dt><dd>drone ; en vol, Espace monte et Majuscule descend</dd><dt>F</dt><dd>vue du cavalier</dd><dt>2</dt><dd>à l’accueil : jouer à plusieurs</dd><dt>A</dt><dd>aller vers un ami</dd><dt>V</dt><dd>cheval, loup géant ou drone</dd><dt>Y</dt><dd>voyager vers une ville romande</dd><dt>K</dt><dd>concours de saut d’obstacles</dd><dt>T</dt><dd>chasse aux pièces d’or ; X donne un indice</dd><dt>N</dt><dd>masquer ou afficher le panneau noir</dd><dt>P</dt><dd>pause</dd></dl>
 <small>Jeu de Patrick Fabian Lange. Cartes et bâtiments : © les contributeurs d'OpenStreetMap (ODbL). Bâtiments 3D (swissBUILDINGS3D), relief et photos aériennes : © swisstopo ; IGN, RGE ALTI et BD ORTHO, licence ouverte Etalab 2.0. Bâtiments : RegBL, OFS. Voies ferrées et Arve : SITG. Cheval : Blend Swap 85327, CC BY 3.0, modifié. Jeu à plusieurs : PeerJS, licence MIT.</small>
 </div>
 </main>
@@ -44,7 +54,7 @@ small{display:block;font-size:13px;color:#c5d6e4;margin-top:28px}
 <button id="maj" type="button" hidden>Nouvelle version du jeu disponible : recharger</button>
 <script>
 // Une nouvelle version en ligne ? La page se recharge à l'ouverture, ou le propose pendant le jeu.
-window.VERSION = "20261231121953";
+window.VERSION = "20261231131920";
 {
 	const maj = document.getElementById('maj'), ici = new URL(location.href);
 	const aller = (v) => { ici.searchParams.set('v', v); location.replace(ici); };
@@ -64,9 +74,9 @@ window.VERSION = "20261231121953";
 </script>
 <script>
 // Le jeu est découpé en morceaux de 20 Mio, téléchargés puis recollés ici.
-const PARTS = [["donnees-00.bin", 20971520], ["donnees-01.bin", 15290476]];
+const PARTS = [["donnees-00.bin", 20971520], ["donnees-01.bin", 15529672]];
 const DEPART = [77, 78, 84];
-const TAILLES = {"index.pck": 36261996, "index.wasm": 32012415};
+const TAILLES = {"index.pck": 36501192, "index.wasm": 32012415};
 {
 	const vraiFetch = window.fetch.bind(window);
 	const pause = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -111,6 +121,20 @@ const TAILLES = {"index.pck": 36261996, "index.wasm": 32012415};
 <script src="index.js"></script>
 <script>
 {
+	// Application installable. Le coffre hors ligne se remplit une fois le jeu lancé, pour ne pas ralentir le départ.
+	const installer = document.getElementById('installer'); let invite = null;
+	addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); invite = e; installer.hidden = false; });
+	installer.onclick = () => { if (invite) { invite.prompt(); invite = null; installer.hidden = true; } };
+	if (matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches || navigator.standalone) document.getElementById('installation').textContent = 'Le jeu est installé sur cet appareil.';
+	const hors_ligne = async () => {
+		if (!('serviceWorker' in navigator)) return;
+		try {
+			await navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' });
+			const r = await navigator.serviceWorker.ready, v = '?v=' + VERSION;
+			r.active.postMessage({ version: VERSION, fichiers: [...PARTS.map((p) => p[0] + v), 'moteur.bin' + v, 'relief.bin' + v, 'quartiers.js' + v, ...DEPART.map((i) => 'zones/z' + String(i).padStart(3, '0') + '.bin' + v), './', 'index.js', 'reseau.js', 'affiche.jpg', 'icone.png', 'icone-192.png', 'manifest.json', 'index.audio.worklet.js', 'index.audio.position.worklet.js'] });
+			if (navigator.storage && navigator.storage.persist) navigator.storage.persist();
+		} catch (e) { console.warn('Mode hors ligne indisponible', e); }
+	};
 	const etat = document.getElementById('etat'), barre = document.getElementById('barre'), canvas = document.getElementById('canvas');
 	const echec = (e) => { console.error(e); etat.textContent = 'Le jeu n’a pas pu démarrer. ' + (e && e.message ? e.message : e) + ' Rechargez la page pour réessayer.'; };
 	const manque = Engine.getMissingFeatures({ threads: false });
@@ -123,7 +147,7 @@ const TAILLES = {"index.pck": 36261996, "index.wasm": 32012415};
 			barre.value = pc;
 			if (pc % 10 === 0) etat.textContent = pc < 100 ? 'Chargement du jeu : ' + pc + ' %' : 'Ouverture de Genève…';
 		},
-	})).then(() => { document.getElementById('accueil').remove(); document.body.classList.add('joue'); canvas.focus(); }, echec);
+	})).then(() => { document.getElementById('accueil').remove(); document.body.classList.add('joue'); canvas.focus(); setTimeout(hors_ligne, 4000); }, echec);
 	addEventListener('keydown', (e) => { if (e.code === 'Tab' || e.code === 'Space' || e.code.startsWith('Arrow')) if (document.body.classList.contains('joue')) e.preventDefault(); });
 }
 </script>

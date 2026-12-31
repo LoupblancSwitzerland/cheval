@@ -1,0 +1,39 @@
+{
+ "id": "/cheval/balade/",
+ "name": "Balade à cheval – Genève et Suisse romande",
+ "short_name": "Balade à cheval",
+ "description": "Promenade à cheval en 3D dans les rues de Genève et de toute la Suisse romande.",
+ "lang": "fr",
+ "dir": "ltr",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "display_override": [
+  "fullscreen",
+  "standalone"
+ ],
+ "orientation": "any",
+ "background_color": "#0b2a45",
+ "theme_color": "#0b2a45",
+ "categories": [
+  "games"
+ ],
+ "icons": [
+  {
+   "src": "icone-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "icone.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  },
+  {
+   "src": "icone-masque.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}

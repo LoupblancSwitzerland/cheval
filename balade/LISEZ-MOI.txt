@@ -80,3 +80,10 @@ Sources : swisstopo (swissTLM3D 2026, swissBUILDINGS3D 3.0, swissALTI3D, SWISSIM
 
 31 décembre 2026 : CONCOURS DE SAUT D'OBSTACLES
 Touche K ou bouton Obstacles : cinq carrières (Bout-du-Monde, plaine de Vessy, les Évaux, Avenches, Saignelégier), douze obstacles de hauteurs différentes, trois niveaux (0,40 à 0,80 m ; 0,60 à 1,25 m ; 0,90 à 1,60 m), chronomètre, 4 points par barre tombée, records gardés.
+
+31 décembre 2026, après-midi
+Police : à cheval ou en loup, si l'on reste sur une autoroute, une patrouille arrive avec sirène et feux bleus. On quitte la chaussée, ou elle raccompagne le cavalier.
+Pièces d'or, touche T : dix pièces cachées dans chacune des 44 villes. Un tintement guide l'oreille, X donne un indice parlé. Les pièces trouvées sont gardées.
+Le SUV et le van sont retirés : V passe du cheval au loup, puis au drone.
+Application web (PWA) : le jeu s'installe depuis le navigateur. Après une première partie, il démarre sans connexion ; les régions déjà visitées restent disponibles.
+Carte : le plantage sur la rive droite de Genève est corrigé.
