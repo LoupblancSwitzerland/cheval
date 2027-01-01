@@ -109,3 +109,5 @@ Canton de Berne et Oberland bernois : tout le canton est ajouté avec les mêmes
 
 Place Bel-Air (Genève) refaite d'après les photos de Patrick et la photo aérienne swisstopo : tour de l'Île avec horloge à l'heure, pont, trois abris de tram, mâts et lignes aériennes, immeubles voisins sans enseigne.
 Échap ferme la carte ou le menu ouvert et ne recharge plus le jeu. Depuis le bateau, on peut voyager : touche Y, carte, pièces d'or, Sion, Salève.
+
+Chemin des Palettes (Grand-Lancy) : immeubles 5 à 13, 15 à 23 et 25 à 33 refaits d'après les photos de Patrick, avec le magasin en bois, la pizzeria, la cabine à livres et les trottoirs. Aucune marque. Carte : « Chemin des Palettes, commerces ».
