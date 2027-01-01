@@ -23,7 +23,10 @@ html,body{margin:0;height:100%;background:#0b2a45;color:#fff;font:17px/1.5 syste
 h1{font-size:clamp(32px,4.6vw,52px);line-height:1.05;margin:0 0 16px}
 h2{font-size:17px;margin:28px 0 6px}
 p{margin:0 0 8px}
-progress{width:100%;height:14px;margin-top:20px;accent-color:#ffd447}
+#pourcent{font-size:clamp(56px,9vw,104px);line-height:1;font-weight:700;color:#ffd447;margin:22px 0 10px;font-variant-numeric:tabular-nums}
+#jauge{height:22px;border-radius:11px;background:#ffffff26;overflow:hidden;margin-bottom:10px}
+#jauge>div{height:100%;width:100%;border-radius:11px;background:#ffd447;transform:translateX(-100%);transition:transform .45s ease-out}
+@media(prefers-reduced-motion:reduce){#jauge>div{transition:none}}
 #etat{font-weight:600}
 #installer{font:600 17px system-ui,sans-serif;padding:12px 18px;border:0;border-radius:8px;background:#ffd447;color:#10202e;cursor:pointer}#installer[hidden]{display:none}
 dl{display:grid;grid-template-columns:auto 1fr;gap:4px 18px;margin:0}
@@ -39,8 +42,10 @@ small{display:block;font-size:13px;color:#c5d6e4;margin-top:28px}
 <div id="texte">
 <h1>Balade à cheval en Suisse romande</h1>
 <p>Promenez-vous librement dans les vraies rues de Genève et de toute la Suisse romande et du canton de Berne.</p>
-<progress id="barre" max="100" value="0" aria-label="Chargement du jeu"></progress>
-<p id="etat" role="status">Chargement du jeu…</p>
+<p id="pourcent" aria-hidden="true">0 %</p>
+<div id="jauge" role="progressbar" aria-label="Chargement du jeu" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="barre"></div></div>
+<p id="etat">Téléchargement du jeu…</p>
+<p id="annonce" role="status" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)"></p>
 <p>Environ 72 Mo au départ ; les autres quartiers arrivent pendant la promenade.</p>
 <h2>Installer le jeu comme une application</h2>
 <p id="installation">Chrome : bouton d’installation dans la barre d’adresse. Safari sur Mac : menu Fichier, Ajouter au Dock. iPhone et iPad : Partager, Sur l’écran d’accueil.</p>
@@ -53,8 +58,40 @@ small{display:block;font-size:13px;color:#c5d6e4;margin-top:28px}
 <style>#maj{position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:5;font:600 18px system-ui,sans-serif;padding:14px 22px;border:3px solid #fff;border-radius:10px;background:#ffd447;color:#10202e;cursor:pointer}#maj[hidden]{display:none}</style>
 <button id="maj" type="button" hidden>Nouvelle version du jeu disponible : recharger</button>
 <script>
+// Jauge : téléchargement de 0 à 55 %, moteur jusqu'à 60 %, préparation du décor jusqu'à 100 %.
+window.JAUGE = (() => {
+	const $ = (i) => document.getElementById(i); let val = 0, dit = -1, recus = 0, fini = null, minuteur = 0;
+	const aller = (v, texte) => {
+		val = Math.max(val, Math.min(100, v)); const pc = Math.floor(val);
+		if (!$('pourcent')) return;
+		$('pourcent').textContent = pc + ' %'; $('barre').style.transform = 'translateX(' + (val - 100) + '%)'; $('jauge').setAttribute('aria-valuenow', pc);
+		if (texte) $('etat').textContent = texte;
+		if (Math.floor(pc / 10) > dit) { dit = Math.floor(pc / 10); $('annonce').textContent = 'Chargement : ' + pc + ' %'; }
+	};
+	return {
+		total: 1, attente: new Promise((r) => { fini = r; }),
+		octets(n) {
+			recus = Math.max(0, recus + n); const p = Math.min(1, recus / this.total);
+			aller(55 * p, 'Téléchargement du jeu : ' + Math.round(Math.min(recus, this.total) / 1e6) + ' Mo sur ' + Math.round(this.total / 1e6));
+			if (p >= 1 && !minuteur) minuteur = setInterval(() => { if (val < 59.4) aller(val + 0.4, 'Démarrage du moteur…'); }, 500);
+		},
+		// Sécurité : sans nouvelle du jeu pendant 90 s, on montre quand même son écran.
+		suite() { let vu = -1; const g = setInterval(() => { if (val === vu) fini(); vu = val; }, 90000); return this.attente.then(() => clearInterval(g)); },
+		jeu(p, texte) { clearInterval(minuteur); minuteur = 1; aller(60 + 39 * p, texte + '…'); },
+		fin() { aller(100, 'C’est prêt !'); setTimeout(fini, 350); },
+		// Lit une réponse au fil de l'eau ; en cas d'échec, les octets comptés sont retirés.
+		async lire(r) {
+			if (!r.body || !r.body.getReader) { const b = new Uint8Array(await r.arrayBuffer()); this.octets(b.length); return b; }
+			const l = r.body.getReader(), m = []; let n = 0;
+			try { for (;;) { const { done, value } = await l.read(); if (done) break; m.push(value); n += value.length; this.octets(value.length); } } catch (e) { this.octets(-n); throw e; }
+			const b = new Uint8Array(n); let o = 0; for (const c of m) { b.set(c, o); o += c.length; } return b;
+		},
+	};
+})();
+</script>
+<script>
 // Une nouvelle version en ligne ? La page se recharge à l'ouverture, ou le propose pendant le jeu.
-window.VERSION = "20270101194210";
+window.VERSION = "20270101205417";
 {
 	const maj = document.getElementById('maj'), ici = new URL(location.href);
 	const aller = (v) => { ici.searchParams.set('v', v); location.replace(ici); };
@@ -74,9 +111,11 @@ window.VERSION = "20270101194210";
 </script>
 <script>
 // Le jeu est découpé en morceaux de 20 Mio, téléchargés puis recollés ici.
-const PARTS = [["donnees-00.bin", 20971520], ["donnees-01.bin", 20971520], ["donnees-02.bin", 3975508]];
+const PARTS = [["donnees-00.bin", 20971520], ["donnees-01.bin", 20971520], ["donnees-02.bin", 4226988]];
+const OCTETS = 71789084;
+JAUGE.total = OCTETS;
 const DEPART = [77, 78, 84];
-const TAILLES = {"index.pck": 45918548, "index.wasm": 32012415};
+const TAILLES = {"index.pck": 46170028, "index.wasm": 32012415};
 {
 	const vraiFetch = window.fetch.bind(window);
 	const pause = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -86,8 +125,8 @@ const TAILLES = {"index.pck": 45918548, "index.wasm": 32012415};
 			try {
 				const r = await vraiFetch(nom + '?v=' + VERSION);
 				if (!r.ok) throw new Error(nom + ' : erreur ' + r.status);
-				const b = new Uint8Array(await r.arrayBuffer());
-				if (taille && b.length !== taille) throw new Error(nom + ' : fichier incomplet');
+				const b = await JAUGE.lire(r);
+				if (taille && b.length !== taille) { JAUGE.octets(-b.length); throw new Error(nom + ' : fichier incomplet'); }
 				return b;
 			} catch (e) { erreur = e; await pause(1000 * (i + 1)); }
 		}
@@ -135,19 +174,11 @@ const TAILLES = {"index.pck": 45918548, "index.wasm": 32012415};
 			if (navigator.storage && navigator.storage.persist) navigator.storage.persist();
 		} catch (e) { console.warn('Mode hors ligne indisponible', e); }
 	};
-	const etat = document.getElementById('etat'), barre = document.getElementById('barre'), canvas = document.getElementById('canvas');
+	const etat = document.getElementById('etat'), canvas = document.getElementById('canvas');
 	const echec = (e) => { console.error(e); etat.textContent = 'Le jeu n’a pas pu démarrer. ' + (e && e.message ? e.message : e) + ' Rechargez la page pour réessayer.'; };
 	const manque = Engine.getMissingFeatures({ threads: false });
 	if (manque.length) echec('Il manque à ce navigateur : ' + manque.join(', ') + '.');
-	else BALADE.preparer(DEPART).then(() => new Engine({ args: [], canvas, canvasResizePolicy: 2, executable: 'index', experimentalVK: true, fileSizes: TAILLES, focusCanvas: true, gdextensionLibs: [], serviceWorker: '' }).startGame({
-		onProgress(lu, total) {
-			if (!(total > 0)) return;
-			const pc = Math.floor(100 * lu / total);
-			if (pc === barre.value) return;
-			barre.value = pc;
-			if (pc % 10 === 0) etat.textContent = pc < 100 ? 'Chargement du jeu : ' + pc + ' %' : 'Ouverture de Genève…';
-		},
-	})).then(() => { document.getElementById('accueil').remove(); document.body.classList.add('joue'); canvas.focus(); setTimeout(hors_ligne, 4000); }, echec);
+	else BALADE.preparer(DEPART).then(() => new Engine({ args: [], canvas, canvasResizePolicy: 2, executable: 'index', experimentalVK: true, fileSizes: TAILLES, focusCanvas: true, gdextensionLibs: [], serviceWorker: '' }).startGame({})).then(() => JAUGE.suite()).then(() => { document.getElementById('accueil').remove(); document.body.classList.add('joue'); canvas.focus(); setTimeout(hors_ligne, 4000); }, echec);
 	addEventListener('keydown', (e) => { if (e.code === 'Tab' || e.code === 'Space' || e.code.startsWith('Arrow')) if (document.body.classList.contains('joue') && !/^(INPUT|TEXTAREA)$/.test(e.target.tagName)) e.preventDefault(); });
 }
 </script>

@@ -9,18 +9,18 @@
 		while (zones.size > GARDE) zones.delete(zones.keys().next().value);
 		return b;
 	};
-	async function octets(url, essais) {
+	async function octets(url, essais, jauge) {
 		for (let n = 1; ; n++) {
 			try {
 				const r = await vraiFetch(url);
 				if (!r.ok) throw new Error(url + ' : erreur ' + r.status);
-				return new Uint8Array(await r.arrayBuffer());
+				return jauge && window.JAUGE ? await JAUGE.lire(r) : new Uint8Array(await r.arrayBuffer());
 			} catch (e) { if (n >= essais) throw e; await pause(900 * n); }
 		}
 	}
-	function demander(i) {
+	function demander(i, jauge) {
 		if (zones.has(i)) return Promise.resolve();
-		if (!enCours.has(i)) enCours.set(i, octets(nom(i), 4).then((b) => { garder(i, b); }).finally(() => enCours.delete(i)));
+		if (!enCours.has(i)) enCours.set(i, octets(nom(i), 4, jauge).then((b) => { garder(i, b); }).finally(() => enCours.delete(i)));
 		return enCours.get(i);
 	}
 	// Téléportation : le quartier d'arrivée doit être là tout de suite.
@@ -88,14 +88,14 @@
 		},
 		relief_fini() { brut = null; },
 		async preparer(depart) {
-			const z = octets('relief.bin?v=' + window.VERSION, 5).then(async (b) => {
+			const z = octets('relief.bin?v=' + window.VERSION, 5, true).then(async (b) => {
 				brut = b[0] === 0x1f && b[1] === 0x8b ? new Uint8Array(await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()) : b;
 				const v = new DataView(brut.buffer);
 				R = v.getInt32(4, true); N = v.getInt32(8, true); Q = v.getInt32(12, true); base = v.getFloat32(16, true);
 				if (!(R > 1 && N > 0)) throw new Error('relief illisible.');
 				this.relief_r = R; this.relief_n = N; this.relief_base = base;
 			});
-			await Promise.all([z, ...depart.map(demander)]);
+			await Promise.all([z, ...depart.map((i) => demander(i, true))]);
 		},
 	};
 }
