@@ -101,3 +101,6 @@ Jeu à plusieurs : les amis sont maintenant à leur vraie place dans toute la Su
 Chevaux refaits (janvier 2027) : dix robes (touche C) : alezan, noir, blanc, bai, gris pommelé, palomino, pie bai, tacheté, isabelle, trait bai brun. Crins et queue en mèches, selle et bride western, pas, trot et galop avec les pieds posés au sol.
 
 Paysages (janvier 2027) : montagnes, plaines et rives se chargent après le départ, par carrés de plus en plus fins, depuis les services gratuits de swisstopo (relief, SWISSIMAGE) et de l'IGN (RGE ALTI, BD ORTHO). Sans Internet, l'ancien paysage reste affiché. © swisstopo, © IGN.
+
+Bains des Pâquis, jetée, plage et phare refaits d'après la photo aérienne swisstopo et la photo de Patrick.
+Bateau à vapeur : au bord du lac Léman, à cheval ou en loup, il vient tout seul (ou touche W). On avance vers la passerelle pour monter. Flèches : naviguer. Espace : sirène. F : vue du pont. W près d'une rive : débarquer.
