@@ -235,7 +235,6 @@ function commande(k) {
 	else if (k === ' ') { if (j.m === 0 && j.saut < 0) { j.saut = 0; coup(900, 0.08, 0.1); } else if (j.m === 1) hurle(); else if (M.poste) coup(420, 0.5, 0.15); }
 	else if (k === 'v') change((voulu + 1) % 4); else if (k === 'f') { if (j.m < 3) { j.interieur = !j.interieur; dire(j.interieur ? (M.poste ? 'Au volant.' : 'Vue du cavalier.') : 'Vue de derrière.'); } }
 	else if (k === 'y') setTimeout(() => { $('voyage').showModal(); $('recherche').value = ''; $('trouve').replaceChildren(); $('recherche').focus(); }, 0); else if (k === 'm') ouvreCarte(); else if (k === 'i') ouSuisJe(true);
-	else if (k === 'z') { pose(!nuit); dire(nuit ? 'La nuit tombe. La lune est levée.' : 'Le jour se lève.'); }
 	else if (k === 'o') { voirArbres = !voirArbres; if (voirArbres && qualite === 0) { qualite = 1; choisie = true; } regle(); dire(voirArbres ? 'Arbres visibles.' : 'Arbres masqués.'); }
 	else if (k === 'q') { qualite = (qualite + 1) % NIVEAUX.length; choisie = true; try { localStorage.setItem('qualite', qualite); } catch (e) { /* rien */ } regle(); dire('Image ' + NIVEAUX[qualite].nom + '.'); }
 	else if (k === 's') { voix = !voix; try { localStorage.setItem('voix', voix ? 'oui' : 'non'); } catch (e) { /* rien */ } dire(voix ? 'Voix activée.' : 'Voix coupée.', true); }
