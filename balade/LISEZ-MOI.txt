@@ -106,3 +106,6 @@ Bains des Pâquis, jetée, plage et phare refaits d'après la photo aérienne sw
 Bateau à vapeur : au bord du lac Léman, à cheval ou en loup, il vient tout seul (ou touche W). On avance vers la passerelle pour monter. Flèches : naviguer. Espace : sirène. F : vue du pont. W près d'une rive : débarquer.
 
 Canton de Berne et Oberland bernois : tout le canton est ajouté avec les mêmes données swisstopo que la Suisse romande. Touche Y : 27 nouvelles destinations, dont Berne, Thoune, Interlaken, Grindelwald, la Petite Scheidegg au pied de l'Eiger, Lauterbrunnen, Mürren, Kandersteg, Gstaad et Berthoud. Dix pièces d'or dans chacune. 71 destinations en tout.
+
+Place Bel-Air (Genève) refaite d'après les photos de Patrick et la photo aérienne swisstopo : tour de l'Île avec horloge à l'heure, pont, trois abris de tram, mâts et lignes aériennes, immeubles voisins sans enseigne.
+Échap ferme la carte ou le menu ouvert et ne recharge plus le jeu. Depuis le bateau, on peut voyager : touche Y, carte, pièces d'or, Sion, Salève.
