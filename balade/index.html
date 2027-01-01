@@ -38,10 +38,10 @@ small{display:block;font-size:13px;color:#c5d6e4;margin-top:28px}
 <img src="affiche.jpg" alt="Cheval noir devant le jet d'eau de Genève">
 <div id="texte">
 <h1>Balade à cheval – Genève</h1>
-<p>Promenez-vous librement dans les vraies rues de Genève et de toute la Suisse romande.</p>
+<p>Promenez-vous librement dans les vraies rues de Genève et de toute la Suisse romande et du canton de Berne.</p>
 <progress id="barre" max="100" value="0" aria-label="Chargement du jeu"></progress>
 <p id="etat" role="status">Chargement du jeu…</p>
-<p>Environ 64 Mo au départ ; les autres quartiers arrivent pendant la promenade.</p>
+<p>Environ 65 Mo au départ ; les autres quartiers arrivent pendant la promenade.</p>
 <h2>Installer le jeu comme une application</h2>
 <p id="installation">Chrome : bouton d’installation dans la barre d’adresse. Safari sur Mac : menu Fichier, Ajouter au Dock. iPhone et iPad : Partager, Sur l’écran d’accueil.</p>
 <p><button id="installer" type="button" hidden>Installer l’application</button></p>
@@ -54,7 +54,7 @@ small{display:block;font-size:13px;color:#c5d6e4;margin-top:28px}
 <button id="maj" type="button" hidden>Nouvelle version du jeu disponible : recharger</button>
 <script>
 // Une nouvelle version en ligne ? La page se recharge à l'ouverture, ou le propose pendant le jeu.
-window.VERSION = "20270101025154";
+window.VERSION = "20270101040808";
 {
 	const maj = document.getElementById('maj'), ici = new URL(location.href);
 	const aller = (v) => { ici.searchParams.set('v', v); location.replace(ici); };
@@ -74,9 +74,9 @@ window.VERSION = "20270101025154";
 </script>
 <script>
 // Le jeu est découpé en morceaux de 20 Mio, téléchargés puis recollés ici.
-const PARTS = [["donnees-00.bin", 20971520], ["donnees-01.bin", 17216640]];
+const PARTS = [["donnees-00.bin", 20971520], ["donnees-01.bin", 18544792]];
 const DEPART = [77, 78, 84];
-const TAILLES = {"index.pck": 38188160, "index.wasm": 32012415};
+const TAILLES = {"index.pck": 39516312, "index.wasm": 32012415};
 {
 	const vraiFetch = window.fetch.bind(window);
 	const pause = (ms) => new Promise((r) => setTimeout(r, ms));

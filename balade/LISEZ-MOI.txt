@@ -73,7 +73,7 @@ Mur des Réformateurs refait d'après photos : Farel, Calvin, Bèze et Knox se d
 La barre de boutons s'ajuste à la largeur de l'écran.
 
 31 décembre 2026 : TOUTE LA SUISSE ROMANDE
-Touche Y ou bouton Voyager : choisir parmi 44 villes et villages, de Genève à Porrentruy et à Sierre. La carte (Tab) est continue ; on peut cliquer sur n'importe quelle rue ou chemin.
+Touche Y ou bouton Voyager : choisir parmi 71 villes et villages, de Genève à Porrentruy, à Sierre et à Meiringen. La carte (Tab) est continue ; on peut cliquer sur n'importe quelle rue ou chemin.
 Environ 10 000 km2 : toutes les routes et chemins, 700 000 bâtiments, 2,5 millions d'arbres, voies ferrées, ponts, rivières, lacs, vignes et forêts.
 Dossier romandie : blocs de 4 km, téléchargés au fil de la promenade.
 Sources : swisstopo (swissTLM3D 2026, swissBUILDINGS3D 3.0, swissALTI3D, SWISSIMAGE, swissBOUNDARIES3D) ; lointain hors de Suisse : IGN BD ORTHO et Terrain Tiles (Mapzen, AWS) ; Léman : OpenStreetMap (ODbL).
@@ -83,7 +83,7 @@ Touche K ou bouton Obstacles : cinq carrières (Bout-du-Monde, plaine de Vessy, 
 
 31 décembre 2026, après-midi
 Police : à cheval ou en loup, si l'on reste sur une autoroute, une patrouille arrive avec sirène et feux bleus. On quitte la chaussée, ou elle raccompagne le cavalier.
-Pièces d'or, touche T : dix pièces cachées dans chacune des 44 villes. Un tintement guide l'oreille, X donne un indice parlé. Les pièces trouvées sont gardées.
+Pièces d'or, touche T : dix pièces cachées dans chacune des 71 destinations. Un tintement guide l'oreille, X donne un indice parlé. Les pièces trouvées sont gardées.
 Le SUV et le van sont retirés : V passe du cheval au loup, puis au drone.
 Application web (PWA) : le jeu s'installe depuis le navigateur. Après une première partie, il démarre sans connexion ; les régions déjà visitées restent disponibles.
 Carte : le plantage sur la rive droite de Genève est corrigé.
@@ -104,3 +104,5 @@ Paysages (janvier 2027) : montagnes, plaines et rives se chargent après le dép
 
 Bains des Pâquis, jetée, plage et phare refaits d'après la photo aérienne swisstopo et la photo de Patrick.
 Bateau à vapeur : au bord du lac Léman, à cheval ou en loup, il vient tout seul (ou touche W). On avance vers la passerelle pour monter. Flèches : naviguer. Espace : sirène. F : vue du pont. W près d'une rive : débarquer.
+
+Canton de Berne et Oberland bernois : tout le canton est ajouté avec les mêmes données swisstopo que la Suisse romande. Touche Y : 27 nouvelles destinations, dont Berne, Thoune, Interlaken, Grindelwald, la Petite Scheidegg au pied de l'Eiger, Lauterbrunnen, Mürren, Kandersteg, Gstaad et Berthoud. Dix pièces d'or dans chacune. 71 destinations en tout.

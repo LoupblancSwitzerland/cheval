@@ -46,6 +46,6 @@ self.addEventListener('message', (e) => {
 			if (v && await c.match(url)) continue;
 			try { await c.add(url); } catch (err) { complet = false; }
 		}
-		if (complet) for (const n of await caches.keys()) if ((n.startsWith('jeu-') && n !== 'jeu-' + m.version) || n === 'donnees-r1') await caches.delete(n);
+		if (complet) for (const n of await caches.keys()) if ((n.startsWith('jeu-') && n !== 'jeu-' + m.version) || /^donnees-r[12]$/.test(n)) await caches.delete(n);
 	})());
 });
