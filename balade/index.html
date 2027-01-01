@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<title>Balade à cheval – Genève</title>
+<title>Balade à cheval en Suisse romande</title>
 <meta name="claude:search" content="Jeu 3D de promenade à cheval dans les rues de Genève : gare Cornavin, Vieille-Ville, place de Neuve, église du Sacré-Cœur, parc du 14-Juin, CERN, Palais des Nations, tunnels, pont de la Machine, pont des Bergues, monument Brunswick, aéroport, La Praille, Bachet-de-Pesay, mont Salève, Jura, trams, bus et trains. On se promène librement au clavier ou en cliquant sur la carte. Écran de chargement avec un cheval noir devant le jet d'eau, puis jeu en plein écran.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="icone.png">
@@ -33,11 +33,11 @@ small{display:block;font-size:13px;color:#c5d6e4;margin-top:28px}
 </style>
 </head>
 <body>
-<canvas id="canvas" tabindex="0" aria-label="Balade à cheval – Genève, jeu en 3D">Votre navigateur ne peut pas afficher ce jeu.</canvas>
+<canvas id="canvas" tabindex="0" aria-label="Balade à cheval en Suisse romande, jeu en 3D">Votre navigateur ne peut pas afficher ce jeu.</canvas>
 <main id="accueil">
 <img src="affiche.jpg" alt="Cheval noir devant le jet d'eau de Genève">
 <div id="texte">
-<h1>Balade à cheval – Genève</h1>
+<h1>Balade à cheval en Suisse romande</h1>
 <p>Promenez-vous librement dans les vraies rues de Genève et de toute la Suisse romande et du canton de Berne.</p>
 <progress id="barre" max="100" value="0" aria-label="Chargement du jeu"></progress>
 <p id="etat" role="status">Chargement du jeu…</p>
@@ -54,7 +54,7 @@ small{display:block;font-size:13px;color:#c5d6e4;margin-top:28px}
 <button id="maj" type="button" hidden>Nouvelle version du jeu disponible : recharger</button>
 <script>
 // Une nouvelle version en ligne ? La page se recharge à l'ouverture, ou le propose pendant le jeu.
-window.VERSION = "20270101135925";
+window.VERSION = "20270101142926";
 {
 	const maj = document.getElementById('maj'), ici = new URL(location.href);
 	const aller = (v) => { ici.searchParams.set('v', v); location.replace(ici); };
@@ -74,9 +74,9 @@ window.VERSION = "20270101135925";
 </script>
 <script>
 // Le jeu est découpé en morceaux de 20 Mio, téléchargés puis recollés ici.
-const PARTS = [["donnees-00.bin", 20971520], ["donnees-01.bin", 18666760]];
+const PARTS = [["donnees-00.bin", 20971520], ["donnees-01.bin", 18686312]];
 const DEPART = [77, 78, 84];
-const TAILLES = {"index.pck": 39638280, "index.wasm": 32012415};
+const TAILLES = {"index.pck": 39657832, "index.wasm": 32012415};
 {
 	const vraiFetch = window.fetch.bind(window);
 	const pause = (ms) => new Promise((r) => setTimeout(r, ms));
