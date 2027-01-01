@@ -92,7 +92,6 @@ Carte : le plantage sur la rive droite de Genève est corrigé.
 Autoroutes : entrées de ponts raccordées, chaussée à l'altitude réelle, tunnels de Suisse romande à traverser.
 Allaman et toute la rive du Léman corrigés sur la carte. Nyon, Morges, Lausanne et Sion refaits avec les données swisstopo.
 Police selon le canton, qui dépasse le cavalier puis s'arrête devant lui.
-Voiture de sport rouge, touche V ; F montre le volant et le tableau de bord. Dessins originaux, sans marque.
 Plus aucune marque de magasin ; le pavillon de la gare de Nyon est retiré.
 
 31 décembre 2026, soir
@@ -111,3 +110,7 @@ Place Bel-Air (Genève) refaite d'après les photos de Patrick et la photo aéri
 Échap ferme la carte ou le menu ouvert et ne recharge plus le jeu. Depuis le bateau, on peut voyager : touche Y, carte, pièces d'or, Sion, Salève.
 
 Chemin des Palettes (Grand-Lancy) : immeubles 5 à 13, 15 à 23 et 25 à 33 refaits d'après les photos de Patrick, avec le magasin en bois, la pizzeria, la cabine à livres et les trottoirs. Aucune marque. Carte : « Chemin des Palettes, commerces ».
+
+Loup blanc agrandi : 3,50 mètres au garrot, environ 4,70 mètres à la pointe des oreilles.
+
+Les voitures de sport sont retirées : on choisit le cheval, le loup blanc ou le drone (V).
