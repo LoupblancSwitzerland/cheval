@@ -1,0 +1,27 @@
+name: Envoi vers Infomaniak
+on:
+  push:
+    branches: [main]
+    paths: ["balade/**", ".github/envoi/**", ".github/workflows/infomaniak.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: infomaniak
+  cancel-in-progress: false
+jobs:
+  envoi:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            balade
+            .github
+      - name: Copier les fichiers changés
+        env:
+          FTP_SERVEUR: czvr.ftp.infomaniak.com
+          FTP_UTILISATEUR: ${{ secrets.FTP_UTILISATEUR }}
+          FTP_MOT_DE_PASSE: ${{ secrets.FTP_MOT_DE_PASSE }}
+        run: python3 .github/envoi/envoi.py balade
