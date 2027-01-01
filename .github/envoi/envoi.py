@@ -1,11 +1,12 @@
-"""Copie le dossier balade/ vers l'hébergement, en FTP chiffré.
+"""Copie le dossier balade/ vers l'hébergement, en SFTP.
 Seuls les fichiers changés partent. Un inventaire (.envoi-balade.json) reste sur le serveur.
 Les fichiers que ce programme n'a pas envoyés ne sont jamais touchés."""
-import ftplib, hashlib, io, json, os, ssl, sys, threading, time
+import base64, hashlib, io, json, os, socket, sys, threading, time
+import paramiko
 from concurrent.futures import ThreadPoolExecutor
 SRC, INV = sys.argv[1], ".envoi-balade.json"
 HOTE, UTIL, MDP = (os.environ.get(k, "").strip() for k in ("FTP_SERVEUR", "FTP_UTILISATEUR", "FTP_MOT_DE_PASSE"))
-PORT, FILS = int(os.environ.get("FTP_PORT", "21")), 4
+PORT, FILS = int(os.environ.get("FTP_PORT", "22")), 4
 DERNIERS = ["quartiers.js", "reseau.js", "index.js", "moteur.bin", ".htaccess", "index.html", "sw.js", "version.txt"]
 HTACCESS = b"""# Balade a cheval
 DirectoryIndex index.html
@@ -21,22 +22,31 @@ RewriteCond %{HTTP:X-Forwarded-Proto} !=https
 RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [R=302,L]
 </IfModule>
 """
-if not (HOTE and UTIL and MDP):
-    print("::notice::Envoi non fait : les secrets FTP_UTILISATEUR et FTP_MOT_DE_PASSE ne sont pas encore enregistrés dans GitHub.")
+CLE = os.environ.get("FTP_EMPREINTE", "").strip()  # empreinte connue de la clé du serveur
+SITE = os.environ.get("FTP_SITE", "").strip()
+
+def empreinte(cle): return cle.get_name() + " SHA256:" + base64.b64encode(hashlib.sha256(cle.asbytes()).digest()).decode().rstrip("=")
+def ouvrir():
+    t = paramiko.Transport(socket.create_connection((HOTE, PORT), 30)); t.start_client(timeout=30)
+    return t, empreinte(t.get_remote_server_key())
+manque = [n for n, v in (("FTP_UTILISATEUR", UTIL), ("FTP_MOT_DE_PASSE", MDP)) if not v]
+if manque:
+    print("::notice::Envoi non fait. Secret absent dans GitHub :", " et ".join(manque))
+if manque or not CLE:
+    try: t, e = ouvrir(); t.close(); print("::notice::Clé du serveur :", e)
+    except Exception as x: print("::warning::Serveur SFTP injoignable :", x.__class__.__name__)
     sys.exit(0)
 
-class FTPS(ftplib.FTP_TLS):  # réutilise la session chiffrée, exigé par beaucoup de serveurs
-    def ntransfercmd(self, cmd, rest=None):
-        c, t = ftplib.FTP.ntransfercmd(self, cmd, rest)
-        if self._prot_p:
-            c = self.context.wrap_socket(c, server_hostname=self.host, session=self.sock.session)
-        return c, t
-
+class Refus(Exception): pass
+base = [None]
 def connexion():
-    x = ssl.create_default_context(cafile=os.environ.get("FTP_CERTIFICAT") or None)
-    x.maximum_version = ssl.TLSVersion.TLSv1_2
-    f = FTPS(context=x, timeout=60, encoding="utf-8")
-    f.connect(HOTE, PORT); f.login(UTIL, MDP); f.prot_p(); f.set_pasv(True)
+    t, e = ouvrir()
+    if e != CLE: t.close(); raise Refus("la clé du serveur a changé")
+    try: t.auth_password(UTIL, MDP)
+    except paramiko.AuthenticationException:
+        t.close(); raise Refus("nom d'utilisateur ou mot de passe refusé")
+    f = paramiko.SFTPClient.from_transport(t); f.get_channel().settimeout(60)
+    if base[0]: f.chdir(base[0])
     return f
 
 ici = threading.local()
@@ -45,43 +55,38 @@ def faire(action, essais=5):
         try:
             if getattr(ici, "f", None) is None: ici.f = connexion()
             return action(ici.f)
-        except ftplib.error_perm as e:
-            if str(e)[:3] in ("530", "550", "553", "552"): raise
-            err = e
-        except (OSError, EOFError, ftplib.Error) as e: err = e
-        try: ici.f.close()
+        except (Refus, FileNotFoundError, PermissionError): raise
+        except (OSError, EOFError, paramiko.SSHException) as e: err = e
+        try: ici.f.close(); ici.f.get_channel().get_transport().close()
         except Exception: pass
         ici.f = None; time.sleep(2 + 4 * n)
     raise err
 
 def lire(chemin):
     return HTACCESS if chemin == ".htaccess" else open(os.path.join(SRC, chemin), "rb").read()
-def poser(chemin, octets): faire(lambda f: f.storbinary("STOR " + chemin, io.BytesIO(octets), 65536))
+def poser(chemin, octets): faire(lambda f: f.putfo(io.BytesIO(octets), chemin, confirm=True))
 
 local = {".htaccess": hashlib.sha1(HTACCESS).hexdigest()}
 for r, _, fs in os.walk(SRC):
     for n in fs:
         c = os.path.relpath(os.path.join(r, n), SRC).replace(os.sep, "/")
         local[c] = hashlib.sha1(open(os.path.join(SRC, c), "rb").read()).hexdigest()
-try:
-    faire(lambda f: f.pwd())
-except ftplib.error_perm:
-    print("::error::Le serveur refuse la connexion : vérifiez FTP_UTILISATEUR et FTP_MOT_DE_PASSE dans les secrets GitHub."); sys.exit(1)
-except ssl.SSLError as e:
-    print("::error::Connexion chiffrée impossible :", e.__class__.__name__); sys.exit(1)
+try: noms = faire(lambda f: f.listdir("."))
+except Refus as e: print("::error::Connexion refusée :", e); sys.exit(1)
+if SITE in noms:  # le compte arrive un étage au-dessus du site
+    base[0] = SITE; ici.f.chdir(SITE); noms = faire(lambda f: f.listdir("."))
 la = {}
-def charge(f):
-    b = io.BytesIO(); f.retrbinary("RETR " + INV, b.write); la.update(json.loads(b.getvalue()))
-try: faire(charge)
-except (ftplib.error_perm, ValueError): print("Premier envoi.")
+if INV in noms:
+    try: la.update(json.loads(faire(lambda f: f.open(INV).read())))
+    except ValueError: pass
+if not la: print("Premier envoi.")
 if not la:
-    noms = [n for n in faire(lambda f: f.nlst()) if n not in (".", "..")]
     genant = [n for n in noms if n in ("index.html", "index.php", ".htaccess")]
     if genant and os.environ.get("REMPLACER") != "oui":
         print("::error::Le dossier contient déjà", ", ".join(genant), ": rien n'a été remplacé."); sys.exit(1)
 for d in sorted({os.path.dirname(c) for c in local} - {""}):
-    try: faire(lambda f: f.mkd(d))
-    except ftplib.error_perm: pass
+    try: faire(lambda f: f.stat(d))
+    except FileNotFoundError: faire(lambda f: f.mkdir(d))
 envoi = [c for c in local if la.get(c) != local[c]]
 fin = [c for c in DERNIERS if c in envoi]; debut = sorted(set(envoi) - set(fin))
 taille = lambda L: sum(len(HTACCESS) if c == ".htaccess" else os.path.getsize(os.path.join(SRC, c)) for c in L) / 1e6
@@ -97,7 +102,7 @@ def un(c):
 with ThreadPoolExecutor(FILS) as P: list(P.map(un, debut))
 for c in fin: un(c)
 for c in [c for c in la if c not in local]:
-    try: faire(lambda f: f.delete(c))
-    except ftplib.error_perm: pass
+    try: faire(lambda f: f.remove(c))
+    except FileNotFoundError: pass
     la.pop(c)
-inventaire(); print(f"Terminé en {time.time()-t0:.0f} s.")
+inventaire(); print(f"::notice::Envoi terminé : {len(envoi)} fichiers en {time.time()-t0:.0f} s.")

@@ -22,6 +22,10 @@ jobs:
       - name: Copier les fichiers changés
         env:
           FTP_SERVEUR: czvr.ftp.infomaniak.com
+          FTP_SITE: cheval.mac123.net
+          FTP_EMPREINTE: ''
           FTP_UTILISATEUR: ${{ secrets.FTP_UTILISATEUR }}
           FTP_MOT_DE_PASSE: ${{ secrets.FTP_MOT_DE_PASSE }}
-        run: python3 .github/envoi/envoi.py balade
+        run: |
+          pip install -q paramiko==3.5.1
+          python3 .github/envoi/envoi.py balade
